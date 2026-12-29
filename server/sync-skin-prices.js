@@ -5,10 +5,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SKINS_PATH = path.join(__dirname, '..', 'data', 'skins.json');
+const SKINS_PATH = path.join(__dirname, '..', 'data', 'skins.json'); //the json file that holds all of the skins
 
-const { Pool } = pg;
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const { Pool } = pg; //connection pool with a set of reusable connections to postgres
+const pool = new Pool({ connectionString: process.env.DATABASE_URL }); //creates the pool ready for a pool.query()
 
 const CS2CAP_API_KEY = process.env.CS2CAP_API_KEY;
 if (!CS2CAP_API_KEY) throw new Error('CS2CAP_API_KEY not set in server/.env');
@@ -31,7 +31,7 @@ function loadItemIdMap() {
 
 //POST, up to 100 item_ids per request, no server-side pagination
 const CS2CAP_PRICES_URL = 'https://api.cs2c.app/v1/prices/batch';
-const BATCH_SIZE = 100;
+const BATCH_SIZE = 100; //max 100 items per batch on cs2cap starter plan
 
 //Starter tier limit - spaced evenly across the minute rather than firing 40 requests immediately then idling
 const RATE_LIMIT_PER_MINUTE = 40;
@@ -89,7 +89,6 @@ async function fetchAllSkinPrices(allItemIds) {
 const COLUMNS_PER_ROW = 6;
 //Postgres caps a statement at 65535 bind parameters; 500 rows x 6 columns leaves plenty of room
 const INSERT_CHUNK = 500;
-
 //maps each priced result back to its skin via itemIdToSkin, then inserts one row per (item, market)
 //quote. Sent as multi-row INSERTs so the database is hit once per chunk rather than once per row -
 //a full sync is tens of thousands of rows, and a round-trip each was minutes of pure latency.

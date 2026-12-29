@@ -37,13 +37,6 @@ export async function getPrices(defIndex, paintIndex) {
     return entry ? entry.data : null;
 }
 
-//cheapest price for a non-skin item - a plain number, or null if it was never priced
-export async function getItemPrice(id) {
-    const cache = await getItemPriceCache();
-    const entry = cache[id];
-    return entry ? entry.data : null;
-}
-
 //Full breakdown for one skin: { FN: { normal: { csfloat: { price, link }, ... } } }.
 //Not cached in bulk - it's one small request per detail page view.
 export async function getSkinMarkets(defIndex, paintIndex) {
@@ -51,6 +44,13 @@ export async function getSkinMarkets(defIndex, paintIndex) {
     if (!res.ok) return null;
     const grid = await res.json();
     return Object.keys(grid).length ? grid : null;
+}
+
+//cheapest price for a non-skin item - a plain number, or null if it was never priced
+export async function getItemPrice(id) {
+    const cache = await getItemPriceCache();
+    const entry = cache[id];
+    return entry ? entry.data : null;
 }
 
 //Full breakdown for one non-skin item: { csfloat: { price, link }, ... }

@@ -30,7 +30,7 @@ export async function getGraffiti() {
     return loadGraffiti();
 }
 
-//pins live inside collectibles.json alongside operation/tournament passes - filtered out by type
+//pins live inside collectibles.json alongside operation/tournament passes, filtered out by type
 export async function getPins() {
     const collectibles = await loadCollectibles();
     return collectibles.filter(c => c.type === 'Pin');

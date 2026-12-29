@@ -186,4 +186,4 @@ sync().catch(err => {
     process.exit(1);
 });
 
-//to re-sync run "node scripts/sync-catalog.js" into console
+//to re-sync run "node scripts/sync-catalog.js" into terminal

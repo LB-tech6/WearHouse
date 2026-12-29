@@ -39,10 +39,11 @@ gets done there instead of on the request path.
 
 This is the part of the project I'd point at first.
 
-`price_history` is append-only. It's at 24 million rows and grows by about 2 million a day. The
-original `/api/prices` found the newest price per skin with `DISTINCT ON ... ORDER BY fetched_at DESC`,
+`price_history` is append-only. It's at around 40 million rows and grew by about 2 million a day 
+(I'm no longer subscribed to the api so it's not fetching prices anymore). The original
+`/api/prices` found the newest price per skin with `DISTINCT ON ... ORDER BY fetched_at DESC`,
 which meant scanning the entire table on every single request. That was 11.5 seconds on an SSD, and
-hours on the Raspberry Pi, where the sort spilled a 22MB temp file onto an SD card.
+hours on a Raspberry Pi, where the sort spilled a 22MB temp file onto an SD card.
 
 Two things fixed it.
 
