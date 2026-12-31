@@ -13,6 +13,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const SKINS_PATH = path.join(ROOT, 'data', 'skins.json');
 
+//Without these the server would start and then fail on every request, so it's clearer not to start at all
+function stopIfMissing(name, reason) {
+    if (process.env[name]?.trim()) return;
+    console.error(`Can't start: ${name} is not set. ${reason} Add it to server/.env (see server/.env.example).`);
+    process.exit(1);
+}
+stopIfMissing('DATABASE_URL', 'It tells the server where the Postgres database is.');
+if (process.env.STEAM_API_KEY) stopIfMissing('SESSION_SECRET', 'Steam sign-in is on (STEAM_API_KEY is set) and needs it to sign login cookies.');
+
 const { Pool } = pg;
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
