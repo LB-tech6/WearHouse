@@ -5,6 +5,7 @@ import { getMarkets } from '../api/markets.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { attachBackButton } from '../components/back-button.js';
 
 //same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
 function darken(hex, factor) {
@@ -160,14 +161,13 @@ export function renderCollectibleDetail(param) {
             <p class="explore-loading">Loading…</p>
         </div>
     `;
+    attachBackButton(document.querySelector('.skin-detail-page'));
 
     const type = COLLECTIBLE_TYPES[slug];
     if (!type) {
-        app.innerHTML = `
-            <div class="skin-detail-page">
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
-                <p class="explore-empty">Unknown collectible type.</p>
-            </div>`;
+        document.querySelector('.skin-detail-page').innerHTML = `
+            <button class="explore-back">← Back</button>
+            <p class="explore-empty">Unknown collectible type.</p>`;
         return;
     }
 
@@ -181,7 +181,7 @@ export function renderCollectibleDetail(param) {
 
         if (!item) {
             container.innerHTML = `
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
+                <button class="explore-back">← Back</button>
                 <p class="explore-empty">Item not found.</p>`;
             return;
         }
@@ -189,7 +189,7 @@ export function renderCollectibleDetail(param) {
         const csfloatLink = type.csfloatParam ? `https://csfloat.com/search?type=buy_now&${type.csfloatParam}=${item.defIndex ?? item.def_index}` : null;
 
         container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
                     <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(item.rarity?.color ?? '#a855f7'))}">
@@ -218,7 +218,7 @@ export function renderCollectibleDetail(param) {
     }).catch(() => {
         const container = document.querySelector('.skin-detail-page');
         if (container) container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <p class="explore-empty">Failed to load item.</p>`;
     });
 }

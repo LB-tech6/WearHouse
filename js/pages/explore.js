@@ -7,6 +7,7 @@ import { getHighlights } from '../api/highlights.js';
 import { getPrices, getItemPrice } from '../api/prices.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml } from '../utils/escape.js';
+import { attachBackButton } from '../components/back-button.js';
 
 function darken(hex, factor) {
     const r = parseInt(hex.slice(1, 3), 16);
@@ -485,7 +486,7 @@ export function renderExplorePage(weapon = null) {
             ${!weapon ? renderCategorySidebar() : ''}
             <div class="explore-main">
                 <div class="explore-header">
-                    ${weapon ? `<button class="explore-back" onclick="window.location.hash='${isGolds ? `#/explore/crate/${encodeURIComponent(crateName)}` : `#/explore` }'">← Back</button>` : ''}
+                    ${weapon ? '<button class="explore-back">← Back</button>' : ''}
                     <div class="explore-hero-row">
                         ${isCrate && !isGolds ? `<div class="case-hero" id="caseHero"></div>` : ''}
                         <div class="explore-title-row">
@@ -508,6 +509,10 @@ export function renderExplorePage(weapon = null) {
             </div>
         </div>
     `;
+
+    attachBackButton(document.querySelector('.explore-layout'), () => {
+        window.location.hash = isGolds ? '#/explore/crate/' + encodeURIComponent(crateName) : '#/explore';
+    });
 
     if (!weapon) {
         document.querySelector('.category-sidebar')?.addEventListener('click', e => {

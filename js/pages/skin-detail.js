@@ -5,6 +5,7 @@ import { wearTiersFor } from '../utils/wear-tiers.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { attachBackButton } from '../components/back-button.js';
 
 //same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
 function darken(hex, factor) {
@@ -163,6 +164,7 @@ export function renderSkinDetail(param) {
             <p class="explore-loading">Loading…</p>
         </div>
     `;
+    attachBackButton(document.querySelector('.skin-detail-page'));
 
     //only the skin record is awaited before rendering - prices are a separate request that patches
     //itself in afterwards, so the page appears immediately instead of sitting on "Loading..."
@@ -172,7 +174,7 @@ export function renderSkinDetail(param) {
 
         if (!s) {
             container.innerHTML = `
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
+                <button class="explore-back">← Back</button>
                 <p class="explore-empty">Skin not found.</p>`;
             return;
         }
@@ -181,7 +183,7 @@ export function renderSkinDetail(param) {
         const weaponName = escapeHtml(s.weapon);
         const name = escapeHtml(s.name);
         container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
                     <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(s.rarity.color))}">
@@ -219,7 +221,7 @@ export function renderSkinDetail(param) {
     }).catch(() => {
         const container = document.querySelector('.skin-detail-page');
         if (container) container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <p class="explore-empty">Failed to load skin.</p>`;
     });
 }

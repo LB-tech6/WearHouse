@@ -4,6 +4,7 @@ import { getMarkets } from '../api/markets.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { attachBackButton } from '../components/back-button.js';
 
 //same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
 function darken(hex, factor) {
@@ -107,6 +108,7 @@ export function renderStickerDetail(param) {
             <p class="explore-loading">Loading…</p>
         </div>
     `;
+    attachBackButton(document.querySelector('.skin-detail-page'));
 
     //only the catalog record is awaited before rendering - the per-market prices are a separate
     //request that patches itself in afterwards, so the page appears immediately
@@ -118,7 +120,7 @@ export function renderStickerDetail(param) {
 
         if (!s) {
             container.innerHTML = `
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
+                <button class="explore-back">← Back</button>
                 <p class="explore-empty">Sticker not found.</p>`;
             return;
         }
@@ -126,7 +128,7 @@ export function renderStickerDetail(param) {
         const csfloatLink = `https://csfloat.com/search?type=buy_now&sticker_index=${s.defIndex}`;
 
         container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
                     <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(s.rarity.color))}">
@@ -150,7 +152,7 @@ export function renderStickerDetail(param) {
     }).catch(() => {
         const container = document.querySelector('.skin-detail-page');
         if (container) container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <p class="explore-empty">Failed to load sticker.</p>`;
     });
 }
