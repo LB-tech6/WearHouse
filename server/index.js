@@ -1,6 +1,5 @@
 import './env.js'; // must stay the first import so env.js is loaded first
 import express from 'express';
-import cors from 'cors';
 import compression from 'compression';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -33,8 +32,6 @@ app.use(securityHeaders());
 
 //gzip every response - the price payloads are highly repetitive JSON and compress ~10:1
 app.use(compression());
-
-app.use(cors({ origin: process.env.BASE_URL || true, credentials: true }));
 
 app.use('/css', express.static(path.join(ROOT, 'css')));
 app.use('/js', express.static(path.join(ROOT, 'js')));
