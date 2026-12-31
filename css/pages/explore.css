@@ -51,7 +51,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 42px;
+    height: 40px;
     flex-shrink: 0; /* stays full-size - only .category-sidebar-list should shrink/scroll */
     padding: 0 14px;
     background: var(--card);
@@ -68,12 +68,10 @@
     border-color: var(--accent);
 }
 
-/* the grid filter in .explore-header (crate contents, one weapon's skins, one collectible type) - reuses
-   .sideBarSearch-wrap's chrome, just capped in width so it doesn't stretch the full grid on a wide screen,
-   and spaced off the hero/title row above it */
+/* filters the grid below it - the same box as the sidebar's search, next to the page title */
 .grid-search-wrap {
-    max-width: 420px;
-    margin-top: 20px;
+    flex: 0 1 320px;
+    min-width: 0;
 }
 
 .sideBarSearch-icon {
@@ -122,7 +120,7 @@
 }
 
 .explore-header {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
 }
 
 .explore-title {
@@ -134,45 +132,41 @@
 
 .explore-title-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 16px;
     flex: 1;
+}
+
+.explore-tools {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
 }
 
 .explore-hero-row {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
 }
 
 .case-hero {
     flex-shrink: 0;
-    width: 260px;
+    width: 200px;
 }
 
 .case-hero-card {
-    position: relative;
-    overflow: hidden;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    padding: 20px 18px 16px;
-    box-shadow:
-        inset 0 1px 0 var(--fill),
-        0 2px 8px rgba(0, 0, 0, 0.35),
-        0 20px 40px -24px rgba(0, 0, 0, 0.7);
+    padding: 14px;
 }
 
 .case-hero-img {
-    position: relative;
-    z-index: 1;
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 110px;
     object-fit: contain;
-    margin-bottom: 14px;
-    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+    margin-bottom: 8px;
 }
 
 /* ── Back Button ── */
@@ -293,7 +287,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(10, 7, 20, 0) 45%, rgba(10, 7, 20, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(15, 10, 26, 0) 40%, rgba(15, 10, 26, 0.95) 80%);
     pointer-events: none;
 }
 
@@ -329,219 +323,140 @@
 /* ── Skin Grid ── */
 
 .skin-grid {
-    container-type: inline-size; /* lets the grid's own track-width formula below respond to its real available
-                                    width (sidebar included/excluded) instead of raw viewport width */
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 24cqi, 270px), 1fr));
-    gap: clamp(10px, 3cqi, 24px);
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+/* the rarity is a thin line along the top and a faint glow behind the picture. --rarity is set on each item */
+.skin-card,
+.case-hero-card,
+.skin-detail-art,
+.weapon-card--mosaic {
+    --rarity: var(--accent);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 80% 55% at 50% 35%, color-mix(in srgb, var(--rarity) 20%, transparent), transparent),
+        var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--rarity);
+    border-radius: var(--radius);
 }
 
 .skin-card {
-    container-type: inline-size; /* each card scales its own contents off its actual rendered width, see the
-                                     "Skin Grid Card - Fluid Scaling" rules further down */
-    position: relative;
-    overflow: hidden;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    padding: 20px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 14px;
     cursor: pointer;
-    box-shadow:
-        inset 0 1px 0 var(--fill),
-        0 2px 8px rgba(0, 0, 0, 0.35),
-        0 20px 40px -24px rgba(0, 0, 0, 0.7);
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.28s ease;
-}
-
-/* scrim: darkens the lower half so text/badges stay legible over bright rarity glows */
-.skin-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(10, 7, 20, 0) 32%, rgba(10, 7, 20, 0.6) 100%);
-    pointer-events: none;
-}
-
-/* sheen: faint top-left glass highlight for a frosted-glass feel */
-.skin-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(155deg, var(--line) 0%, rgba(255, 255, 255, 0) 32%);
-    pointer-events: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .skin-card:hover {
-    transform: translateY(-6px) scale(1.02);
-    border-color: var(--line);
-    box-shadow:
-        inset 0 1px 0 var(--line),
-        0 4px 14px rgba(0, 0, 0, 0.4),
-        0 32px 60px -24px rgba(0, 0, 0, 0.8),
-        0 0 0 1px var(--accent-line),
-        0 0 40px var(--accent-soft);
+    transform: translateY(-3px);
+    border-color: var(--rarity);
 }
 
 .skin-rarity {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 2;
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text);
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--rarity) 55%, white);
 }
 
-.skin-img {
-    position: relative;
-    z-index: 1;
+.skin-img,
+.skin-img-placeholder {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 8 / 5;
     object-fit: contain;
-    margin-top: 16px;
-    margin-bottom: 14px;
-    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.skin-card:hover .skin-img {
-    transform: scale(1.06);
+    margin: 4px 0 8px;
 }
 
 .skin-img-placeholder {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius);
-    margin-top: 34px;
-    margin-bottom: 14px;
-    background: var(--accent-tint);
     border: 1px dashed var(--border);
+    border-radius: var(--radius-s);
 }
 
 .skin-weapon {
-    position: relative;
-    z-index: 1;
     display: block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent-light);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-sec);
 }
 
 .skin-name {
-    position: relative;
-    z-index: 1;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.3;
     color: var(--text);
-    margin: 0;
 }
 
-.skin-badges {
-    position: relative;
-    z-index: 1;
+/* sits at the bottom of the card, so prices line up along a row whatever the length of the names */
+.skin-card-prices {
     display: flex;
-    flex-wrap: nowrap;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 10px;
+    min-height: 34px;
+    font-variant-numeric: tabular-nums;
+}
+
+.skin-card-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.skin-card-price-stattrak {
+    min-height: 1.3em; /* keeps its line when empty, so the main prices line up along a row */
+    line-height: 1.3;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--stattrak);
+}
+
+.skin-card-price:empty {
+    display: none;
+}
+
+.skin-card-price-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-sec);
+}
+
+.skin-card-price-stattrak .skin-card-price-label {
+    color: inherit;
+}
+
+/* ── StatTrak and Souvenir tags (skin page) ── */
+
+.skin-badges {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-top: 10px;
 }
 
 .skin-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--fill);
-    border: 1px solid var(--line);
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-.skin-badge--normal {
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--text-sec);
 }
 
 .skin-badge--stattrak {
     color: var(--stattrak);
-    background: rgba(224, 123, 57, 0.12);
-    border-color: rgba(224, 123, 57, 0.35);
 }
 
 .skin-badge--souvenir {
     color: var(--souvenir);
-    background: rgba(255, 215, 0, 0.12);
-    border-color: rgba(255, 215, 0, 0.35);
-}
-
-.skinCardSpecialContainer {
-    position: relative;
-    z-index: 1;
-    border-radius: var(--radius);
-    background: rgba(0, 0, 0, 0.16);
-    padding: 12px 14px;
-    margin-top: 12px;
-}
-
-.skinCardPrices {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.skinCardPrices p {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    background: var(--fill);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--text-sec);
-    border-radius: var(--radius-s);
-    padding: 6px 14px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-sec);
-    margin: 0;
-    transition: background-color 0.2s ease;
-}
-
-.skinCardPrices p:hover {
-    background: var(--line);
-}
-
-.skinCardPrices .skinCardPriceStattrak {
-    color: var(--stattrak);
-    border-left-color: var(--stattrak);
-}
-
-.skinCardPrices .skinCardPriceSouvenir {
-    color: var(--souvenir);
-    border-left-color: var(--souvenir);
-}
-
-.skinCardPrices .skinCardPriceNormal {
-    color: var(--text-sec);
-    border-left-color: var(--text-sec);
 }
 
 .csfloat-link {
@@ -555,9 +470,9 @@
 .wear-bar {
     position: relative;
     z-index: 1;
-    height: 7px;
+    height: 5px;
     border-radius: 999px;
-    margin: 6px 3px 16px;
+    margin: 14px 2px 0;
     cursor: default;
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
     background: linear-gradient(
@@ -575,9 +490,9 @@
     top: -6px;
     width: 0;
     height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 7px solid var(--text);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid var(--text);
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
     transform: translateX(-50%);
 }
@@ -629,90 +544,6 @@
     transform: translateX(-50%) translateY(-6px);
 }
 
-/* ── Skin Grid Card - Fluid Scaling ──
-   Scoped to .skin-grid .skin-card (not the bare .skin-card/.skin-rarity/etc. rules above, which are shared with
-   the tradeup, skin-detail, sticker-detail and collectible-detail pages) so only the explore grid's cards scale
-   continuously with their own rendered width - both the card and everything inside it - instead of jumping
-   between fixed sizes at breakpoints. cqi = 1% of .skin-card's own inline size (see container-type above), so
-   this tracks the card's real width even when it changes without the grid's column count changing. */
-
-.skin-grid .skin-card {
-    border-radius: clamp(14px, 9cqi, 24px);
-    padding: clamp(12px, 9cqi, 24px) clamp(11px, 8cqi, 22px) clamp(10px, 7cqi, 19px);
-}
-
-.skin-grid .skin-rarity {
-    top: clamp(9px, 6.4cqi, 17px);
-    left: clamp(9px, 6.4cqi, 17px);
-    font-size: clamp(0.5rem, 4.8cqi, 0.8rem);
-    padding: clamp(3px, 1.8cqi, 5px) clamp(7px, 4.5cqi, 12px);
-}
-
-.skin-grid .skin-img {
-    margin-top: clamp(8px, 7.3cqi, 19px);
-    margin-bottom: clamp(8px, 6.4cqi, 17px);
-}
-
-.skin-grid .skin-img-placeholder {
-    margin-top: clamp(16px, 15cqi, 40px);
-    margin-bottom: clamp(8px, 6.4cqi, 17px);
-}
-
-.skin-grid .wear-bar {
-    height: clamp(4px, 3.2cqi, 8px);
-    margin: clamp(4px, 2.7cqi, 7px) clamp(2px, 1.4cqi, 4px) clamp(10px, 7.3cqi, 19px);
-}
-
-.skin-grid .wear-bar-marker {
-    top: clamp(-8px, -3.2cqi, -4px);
-    border-left-width: clamp(3px, 2.3cqi, 6px);
-    border-right-width: clamp(3px, 2.3cqi, 6px);
-    border-top-width: clamp(4px, 3.2cqi, 8px);
-}
-
-.skin-grid .skin-weapon {
-    font-size: clamp(0.56rem, 5.2cqi, 0.86rem);
-    margin-bottom: clamp(3px, 1.8cqi, 5px);
-}
-
-.skin-grid .skin-name {
-    font-size: clamp(0.78rem, 7.6cqi, 1.25rem);
-}
-
-.skin-grid .skin-badges {
-    flex-wrap: wrap;
-    gap: clamp(4px, 2.7cqi, 7px);
-    margin-top: clamp(6px, 4.5cqi, 12px);
-}
-
-.skin-grid .skin-badge {
-    padding: clamp(2px, 1.4cqi, 4px) clamp(6px, 3.6cqi, 10px);
-    font-size: clamp(0.5rem, 4.4cqi, 0.72rem);
-}
-
-.skin-grid .skinCardSpecialContainer {
-    border-radius: clamp(10px, 6.4cqi, 17px);
-    padding: clamp(8px, 5.5cqi, 14px) clamp(9px, 6.4cqi, 17px);
-    margin-top: clamp(8px, 5.5cqi, 14px);
-}
-
-.skin-grid .skinCardPrices {
-    gap: clamp(5px, 3.6cqi, 10px);
-    margin-top: clamp(6px, 4.5cqi, 12px);
-}
-
-.skin-grid .skinCardPrices p {
-    padding: clamp(4px, 2.7cqi, 7px) clamp(8px, 6.4cqi, 17px);
-    font-size: clamp(0.65rem, 6.2cqi, 1rem);
-    border-left-width: clamp(2px, 1.4cqi, 4px);
-}
-
-.skin-grid .csfloat-link {
-    margin-top: clamp(6px, 4.5cqi, 12px);
-    padding: clamp(4px, 3.2cqi, 8px) clamp(8px, 6.4cqi, 17px);
-    font-size: clamp(0.65rem, 6.2cqi, 1rem);
-}
-
 /* ── States ── */
 
 .explore-empty,
@@ -733,10 +564,6 @@
 
     .explore-hero-row {
         flex-wrap: wrap;
-    }
-
-    .case-hero {
-        width: 220px;
     }
 }
 
@@ -769,9 +596,29 @@
         font-size: 0.82rem;
     }
 
-    .explore-title-row {
-        flex-wrap: wrap;
-        gap: 8px;
+    .explore-tools {
+        flex-basis: 100%;
+    }
+
+    .grid-search-wrap {
+        flex-grow: 1;
+    }
+
+    .skin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .skin-card {
+        padding: 10px 10px 12px;
+    }
+
+    .skin-name {
+        font-size: 0.9rem;
+    }
+
+    .skin-card-price {
+        font-size: 1rem;
     }
 
     .weapon-grid {

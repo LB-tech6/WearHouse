@@ -4,22 +4,11 @@ import { getStickerCapsules, getSouvenirPackages, getNonTournamentStickerCapsule
 import { getCollections } from '../api/collections.js';
 import { getAgents, getCharms, getPatches, getMusicKits, getGraffiti, getPins, getStickers } from '../api/collectibles.js';
 import { getHighlights } from '../api/highlights.js';
-import { getPrices, getItemPrice } from '../api/prices.js';
-import { priceSpan } from '../utils/currency.js';
 import { escapeHtml } from '../utils/escape.js';
+import { rarityStyle } from '../utils/rarity.js';
+import { PRICE_SLOT, attachSkinCardNav, fillPrices, itemCard, skinCard } from '../components/skin-card.js';
 import { attachBackButton } from '../components/back-button.js';
 import { renderNotFound } from './not-found.js';
-
-function darken(hex, factor) {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgb(${Math.round(r * factor)}, ${Math.round(g * factor)}, ${Math.round(b * factor)})`;
-}
-
-function rarityGradient(hex) {
-    return `radial-gradient(ellipse at 50% 35%, ${hex} 0%, ${darken(hex, 0.4)} 55%, ${darken(hex, 0.1)} 100%)`;
-}
 
 function renderCrateSection (items, title) {
     let goldItems = []
@@ -85,18 +74,6 @@ function explorePageSorting(skins, weaponData) {
             <div class="weapon-grid">${cards}</div>
         </section>`;
     }).join('');
-}
-
-//ignores clicks on the CSFloat link so that keeps working on its own
-function attachSkinCardNav(grid) {
-    grid.addEventListener('click', e => {
-        if (e.target.closest('.csfloat-link')) return;
-        const card = e.target.closest('.skin-card');
-        if (!card) return;
-        if (card.dataset.def) window.location.hash = '#/skin/' + card.dataset.def + '-' + card.dataset.paint;
-        else if (card.dataset.stickerId) window.location.hash = '#/sticker/' + card.dataset.stickerId;
-        else if (card.dataset.slug && card.dataset.id) window.location.hash = '#/collectible/' + card.dataset.slug + '/' + card.dataset.id;
-    });
 }
 
 function smoothScrollTo(targetY, duration = 600) {
@@ -177,38 +154,7 @@ export function renderSkinCard(skins, weapon) {
     if (skins.length === 0) {
         return `<p class="explore-empty">No skins available for ${escapeHtml(weapon)} yet.</p>`;
     }
-    const cards = skins.map(s => {
-        const weaponName = escapeHtml(s.weapon);
-        const name = escapeHtml(s.name);
-
-        return `
-        <div class="skin-card" data-def="${s.defIndex}" data-paint="${s.paintIndex}" style="background: ${escapeHtml(rarityGradient(s.rarity.color))}">
-            <span class="skin-rarity">${escapeHtml(s.rarity.name)}</span>
-            ${s.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(s.image)}" alt="${weaponName}${name ? ' | ' + name : ''}">` : '<div class="skin-img-placeholder"></div>'}
-            ${s.minFloat != null ? `
-            <div class="wear-bar" data-tooltip="Float range: ${s.minFloat} – ${s.maxFloat}">
-                <span class="wear-bar-marker" style="left: ${s.minFloat * 100}%"></span>
-                <span class="wear-bar-marker" style="left: ${s.maxFloat * 100}%"></span>
-            </div>` : ''}
-            <span class="skin-weapon">${s.category === "Knives" || s.category === "Gloves" ? `★ ${weaponName}` : weaponName}</span>
-            <p class="skin-name">${name}${s.phase ? ` | ${escapeHtml(s.phase)}` : ''}</p>
-            <div class="skinCardSpecialContainer">
-                <div class="skin-badges">
-                    <span class="skin-badge skin-badge--normal">Normal</span>
-                    ${s.stattrak ? '<span class="skin-badge skin-badge--stattrak">StatTrak™</span>' : ''}
-                    ${s.souvenir ? '<span class="skin-badge skin-badge--souvenir">Souvenir</span>' : ''}
-                </div>
-                    <div class="skinCardPrices">
-                        <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
-                        ${s.stattrak ? `<p class="skinCardPriceStattrak">${PRICE_LOADING}</p>` : ''}
-                        ${s.souvenir ? `<p class="skinCardPriceSouvenir">${PRICE_LOADING}</p>` : ''}
-                    </div>
-                    <a class="btn csfloat-link" href="https://csfloat.com/search?type=buy_now&def_index=${s.defIndex}&paint_index=${s.paintIndex}" target="_blank" rel="noopener">View on CSFloat</a>
-            </div>
-        </div>
-    `;
-    });
-    return cards.join('');
+    return skins.map(skinCard).join('');
 }
 
 //creates the card for an item inside a capsule/souvenir/case/collection (sticker or skin, both are just name + image here)
@@ -219,74 +165,40 @@ function renderCrateContentsCard(items, crateName, skins, stickers) {
     if (!items || items.length === 0) {
         return `<p class="explore-empty">Nothing found for ${escapeHtml(crateName)}.</p>`;
     }
-    const cards = items.map(i => {
-        const name = i.name;
-        let [weapon, skin] = name.split("|").map(s => s.trim());
-        const weaponName = weapon.replace("★ ", "");
-        if (skin === undefined) {
-            skin = 'Vanilla'
+    return items.map(i => {
+        const [weapon, skin = 'Vanilla'] = i.name.split('|').map(part => part.trim());
+        const weaponName = weapon.replace('★ ', '');
+        //every Doppler phase has the same name, and vanilla knives have none
+        const match = skins.find(s => s.weapon === weaponName && (s.name ?? 'Vanilla') === skin && (!i.phase || s.phase === i.phase));
+        const card = {
+            name: `${skin}${i.phase ? ` | ${i.phase}` : ''}`,
+            label: weapon,
+            image: i.image,
+            rarity: i.rarity,
+        };
+        if (match) {
+            const { defIndex, paintIndex, minFloat, maxFloat } = match;
+            return itemCard({ ...card, data: { def: defIndex, paint: paintIndex }, minFloat, maxFloat });
         }
-    const match = skins.find(s => s.weapon === weaponName && s.name === skin);
-    const minFloat = match?.minFloat;
-    const maxFloat = match?.maxFloat;
-    const stattrak = match?.stattrak;
-    const souvenir = match?.souvenir;
-    const csfloatLink = match ? `https://csfloat.com/search?type=buy_now&def_index=${match.defIndex}&paint_index=${match.paintIndex}` : null;
-    //sticker capsule contents aren't skins - i.id doesn't match stickers.json's id scheme, so look up by name instead
-    const stickerMatch = !match ? stickers?.find(s => s.name === name) : null;
-        return `
-        <div class="skin-card" ${match ? `data-def="${match.defIndex}" data-paint="${match.paintIndex}"` : `data-sticker-id="${escapeHtml(stickerMatch ? stickerMatch.id : i.id)}"`} style="background: ${escapeHtml(rarityGradient(i.rarity.color))}">
-            <span class="skin-rarity">${escapeHtml(i.rarity.name)}</span>
-            ${i.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(i.image)}" alt="${escapeHtml(name)}">` : '<div class="skin-img-placeholder"></div>'}
-            ${match ? `
-            <div class="wear-bar" data-tooltip="Float range: ${minFloat} – ${maxFloat}">
-                <span class="wear-bar-marker" style="left: ${minFloat * 100}%"></span>
-                <span class="wear-bar-marker" style="left: ${maxFloat * 100}%"></span>
-            </div>
-            ` : ''}
-            <p class="skin-weapon">${escapeHtml(weapon)}</p>
-            <p class="skin-name">${escapeHtml(skin)} ${escapeHtml(i.phase)}</p>
-                <div class="skinCardSpecialContainer">
-                    <div class="skin-badges">
-                        <span class="skin-badge skin-badge--normal">Normal</span>
-                        ${stattrak ? '<span class="skin-badge skin-badge--stattrak">StatTrak™</span>' : ''}
-                        ${souvenir ? '<span class="skin-badge skin-badge--souvenir">Souvenir</span>' : ''}
-                    </div>
-                    <div class="skinCardPrices">
-                        ${stickerMatch ? `
-                        <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
-                        ` : match ? `
-                        <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
-                        ${stattrak ? `<p class="skinCardPriceStattrak">${PRICE_LOADING}</p>` : ''}
-                        ${souvenir ? `<p class="skinCardPriceSouvenir">${PRICE_LOADING}</p>` : ''}
-                        ` : `
-                        <p class="skinCardPriceNormal">Price Unavailable</p>
-                        `}
-                    </div>
-                    ${csfloatLink ? `<a class="btn csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
-                </div>
-        </div>
-        `;
-    });
-    return cards.join('');
+        //sticker capsule contents aren't skins - i.id doesn't match stickers.json's id scheme, so look up by name instead
+        const sticker = stickers?.find(s => s.name === i.name);
+        return itemCard({ ...card, data: { 'sticker-id': sticker ? sticker.id : i.id }, hasPrice: !!sticker });
+    }).join('');
 }
 
 //crateId is CS2Cap's item_id for this container, from data/crates.json via getCrateId(). The container's
 //own price needs it - ByMykel's crates.json, where everything else on this card comes from, has no CS2Cap
-//id at all. null for the ~39 old tournament capsules CS2Cap doesn't list, which render with no price block
-//rather than sitting on "Price unavailable" forever.
+//id at all. null for the ~39 old tournament capsules CS2Cap doesn't list, which have no price to show.
 function renderCaseCard(crate, crateId) {
     const name = escapeHtml(crate.name);
     const img = escapeHtml(crate.image);
     const csfloatLink = crate.def_index != null ? `https://csfloat.com/search?type=buy_now&def_index=${crate.def_index}` : null; //collections have no def_index - CSFloat has nothing to link to
     const color = crate.rarity?.color ?? '#a855f7'; //collections have no rarity field at all (mixed rarities inside), so fall back to the app's accent color
     return `
-        <div class="case-hero-card" ${crateId != null ? `data-id="${escapeHtml(crateId)}"` : ''} style="background: ${escapeHtml(rarityGradient(color))}">
+        <div class="case-hero-card" ${crateId != null ? `data-id="${escapeHtml(crateId)}"` : ''} style="${rarityStyle(color)}">
             ${img ? `<img class="case-hero-img" src="${img}" alt="${name}">` : '<div class="skin-img-placeholder"></div>'}
             ${crateId != null ? `
-            <div class="skinCardPrices">
-                <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
-            </div>` : ''}
+            ${PRICE_SLOT}` : ''}
             ${csfloatLink ? `<a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
         </div>`;
 }
@@ -329,13 +241,13 @@ function renderCollectibles(agents, charms, patches, musicKits, graffiti, pins, 
 }
 
 const COLLECTIBLE_TYPES = {
-    agents: { label: 'Agents', fetch: getAgents, csfloatParam: 'def_index' },
-    charms: { label: 'Charms', fetch: getCharms, csfloatParam: 'keychain_index' },
-    patches: { label: 'Patches', fetch: getPatches, csfloatParam: 'sticker_index' },
-    'music-kits': { label: 'Music Kits', fetch: getMusicKits, csfloatParam: 'music_kit_index' },
-    graffiti: { label: 'Graffiti', fetch: getGraffiti, csfloatParam: null }, //CSFloat doesn't sell graffiti, so there's no link for this type
-    pins: { label: 'Pins', fetch: getPins, csfloatParam: 'def_index' },
-    highlights: { label: 'Highlights', fetch: getHighlights, csfloatParam: 'keychain_highlight_reel' },
+    agents: { label: 'Agents', fetch: getAgents },
+    charms: { label: 'Charms', fetch: getCharms },
+    patches: { label: 'Patches', fetch: getPatches },
+    'music-kits': { label: 'Music Kits', fetch: getMusicKits },
+    graffiti: { label: 'Graffiti', fetch: getGraffiti },
+    pins: { label: 'Pins', fetch: getPins },
+    highlights: { label: 'Highlights', fetch: getHighlights },
 };
 
 //shows every item of one collectible type, once you've clicked into it - same card look renderCrateContentsCard uses
@@ -344,91 +256,13 @@ function renderCollectibleItems(items, label) {
         return `<p class="explore-empty">Nothing found for ${label}.</p>`;
     }
 
-    const [slug, type] = Object.entries(COLLECTIBLE_TYPES).find(([, t]) => t.label === label) ?? [];
-    const csfloatParam = type?.csfloatParam;
-
-    const cards = items.map(item => {
-        const name = escapeHtml(item.name);
-        const csfloatLink = csfloatParam ? `https://csfloat.com/search?type=buy_now&${csfloatParam}=${item.defIndex ?? item.def_index}` : null;
-
-        //highlights have no rarity field at all (not a graded item type), unlike every other collectible here
-        return `
-            <div data-slug="${slug}" data-id="${escapeHtml(item.id)}" class="skin-card" style="background: ${escapeHtml(rarityGradient(item.rarity?.color ?? '#a855f7'))}">
-                ${item.rarity ? `<span class="skin-rarity">${escapeHtml(item.rarity.name)}</span>` : ''}
-                ${item.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(item.image)}" alt="${name}">` : '<div class="skin-img-placeholder"></div>'}
-                <p class="skin-name">${slug === 'agents' ? escapeHtml(item.marketHashName) : name}</p>
-                    <div class="skinCardPrices">
-                        <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
-                    </div>
-                    ${csfloatLink ? `<a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
-            </div>
-        `});
-    return cards.join('');
-}
-
-const PRICE_UNAVAILABLE = 'Price unavailable.';
-//what a card shows in its price slots until fillPrices() patches the real number in
-const PRICE_LOADING = '<span class="price-loading">…</span>';
-
-//"From $x" for a single price. /api/item-prices returns the cheapest already, so this takes a
-//plain number rather than a map of markets - the per-market breakdown only goes to detail pages.
-function lowestPrice(price) {
-    return price == null ? PRICE_UNAVAILABLE : `From ${priceSpan(price)}`;
-}
-
-//lowest normal/stattrak/souvenir price text for one skin, fetched once and reused per variant rather than
-//re-fetching the whole tier x variant grid per variant. souvenir stays PRICE_UNAVAILABLE for now - that
-//variant is never actually populated by the current fetch pipeline
-async function skinPriceTexts(defIndex, paintIndex, { stattrak, souvenir }) {
-    const grid = await getPrices(defIndex, paintIndex) ?? {};
-    //grid is { wearTier: { variant: price } } - take the lowest across every tier this skin has
-    const lowestForVariant = variant => {
-        const prices = Object.values(grid).map(variants => variants[variant]).filter(p => p != null);
-        return prices.length ? lowestPrice(Math.min(...prices)) : PRICE_UNAVAILABLE;
-    };
-
-    return {
-        normal: lowestForVariant('normal'),
-        stattrak: stattrak ? lowestForVariant('stattrak') : null,
-        souvenir: souvenir ? lowestForVariant('souvenir') : null,
-    };
-}
-
-//Cards render immediately with "…" in their price slots; this walks whatever was just inserted and
-//patches each one as its own price resolves. Previously every render awaited every price before any
-//card appeared, so the whole grid waited on the slowest lookup.
-//
-//Which prices a card needs is read back off the DOM: data-def/data-paint means a skin (with the
-//tier x variant grid), otherwise it's a flat per-item price keyed by id.
-function fillPrices(root) {
-    if (!root) return;
-
-    const fill = (card, selector, text) => {
-        const el = card.querySelector(selector);
-        if (el && text != null) el.innerHTML = text;
-    };
-
-    root.querySelectorAll('.skin-card, .case-hero-card').forEach(card => {
-        const { def, paint, stickerId, id } = card.dataset;
-
-        if (def != null) {
-            //the presence of a stattrak/souvenir slot is what says whether this skin has those variants
-            skinPriceTexts(Number(def), Number(paint), {
-                stattrak: !!card.querySelector('.skinCardPriceStattrak'),
-                souvenir: !!card.querySelector('.skinCardPriceSouvenir'),
-            }).then(texts => {
-                fill(card, '.skinCardPriceNormal', texts.normal);
-                fill(card, '.skinCardPriceStattrak', texts.stattrak);
-                fill(card, '.skinCardPriceSouvenir', texts.souvenir);
-            });
-            return;
-        }
-
-        //stickers, collectibles and containers all price off a plain CS2Cap item_id
-        const key = stickerId ?? id;
-        if (key == null) return;
-        getItemPrice(key).then(price => fill(card, '.skinCardPriceNormal', lowestPrice(price)));
-    });
+    const [slug] = Object.entries(COLLECTIBLE_TYPES).find(([, type]) => type.label === label);
+    return items.map(item => itemCard({
+        data: { slug, id: item.id },
+        name: slug === 'agents' ? item.marketHashName : item.name,
+        image: item.image,
+        rarity: item.rarity,
+    })).join('');
 }
 
 //Filters whichever card grid the current route is showing - a crate's contents, one weapon's skins, or one
@@ -498,17 +332,19 @@ export function renderExplorePage(weapon = null) {
                         ${isCrate && !isGolds ? `<div class="case-hero" id="caseHero"></div>` : ''}
                         <div class="explore-title-row">
                             <h1 class="explore-title">${weapon ? `${isCollectible ? title : isGolds ? `${title} Golds` : isCrate ? title : `${title} Skins`}` : 'Explore Skins'}</h1>
-                            ${weapon && !isCollectible ? `<button class="btn explore-sort-toggle" id="sortToggleBtn">${sortDescending ? 'Rarest last' : 'Rarest first'}</button>` : ''}
+                            ${weapon ? `
+                            <div class="explore-tools">
+                                <div class="sideBarSearch-wrap grid-search-wrap">
+                                    <svg class="sideBarSearch-icon" viewBox="0 0 24 24" fill="none">
+                                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+                                        <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                    </svg>
+                                    <input class="sideBarSearch gridSearch" type="text" placeholder="${isCrate ? 'Search contents...' : isCollectible ? `Search ${collectibleLabel}...` : 'Search skins...'}" autocomplete="off">
+                                </div>
+                                ${!isCollectible ? `<button class="btn explore-sort-toggle" id="sortToggleBtn">${sortDescending ? 'Rarest last' : 'Rarest first'}</button>` : ''}
+                            </div>` : ''}
                         </div>
                     </div>
-                    ${weapon ? `
-                    <div class="sideBarSearch-wrap grid-search-wrap">
-                        <svg class="sideBarSearch-icon" viewBox="0 0 24 24" fill="none">
-                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
-                        <input class="sideBarSearch gridSearch" type="text" placeholder="${isCrate ? 'Search contents...' : isCollectible ? `Search ${collectibleLabel}...` : 'Search skins...'}" autocomplete="off">
-                    </div>` : ''}
                 </div>
                 <div class="${weapon ? 'skin-grid' : 'weapon-categories'}" id="skinGrid">
                     <p class="explore-loading">Loading…</p>
@@ -562,7 +398,7 @@ export function renderExplorePage(weapon = null) {
                 : '<div class="weapon-card-img weapon-card-img--empty"></div>';
 
             const goldsCard = goldCount === 0 ? '' : `
-            <button class="weapon-card weapon-card--mosaic" data-golds="${escapeHtml(crateName)}" style="background: ${rarityGradient('#ffd700')}">
+            <button class="weapon-card weapon-card--mosaic" data-golds="${escapeHtml(crateName)}" style="${rarityStyle('#ffd700')}">
                 ${goldsMosaic}
                 <span class="weapon-card-name">Golds</span>
                 <span class="weapon-card-count">${goldCount} ${goldCount === 1 ? 'gold' : 'golds'}</span>

@@ -17,25 +17,17 @@
     align-items: start;
 }
 
+/* its background and border come from the shared rule in explore.css */
 .skin-detail-art {
-    position: relative;
-    overflow: hidden;
     border-radius: var(--radius-l);
-    padding: 32px;
-    border: 1px solid var(--line);
-    box-shadow:
-        inset 0 1px 0 var(--fill),
-        0 20px 40px -24px rgba(0, 0, 0, 0.7);
+    padding: 20px 28px 28px;
 }
 
 .skin-detail-img {
-    position: relative;
-    z-index: 1;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: contain;
-    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
 }
 
 .skin-detail-info {

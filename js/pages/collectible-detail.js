@@ -5,19 +5,8 @@ import { getMarkets } from '../api/markets.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { rarityStyle } from '../utils/rarity.js';
 import { attachBackButton } from '../components/back-button.js';
-
-//same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
-function darken(hex, factor) {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgb(${Math.round(r * factor)}, ${Math.round(g * factor)}, ${Math.round(b * factor)})`;
-}
-
-function rarityGradient(hex) {
-    return `radial-gradient(ellipse at 50% 35%, ${hex} 0%, ${darken(hex, 0.4)} 55%, ${darken(hex, 0.1)} 100%)`;
-}
 
 //"de_mirage" -> "Mirage" - strips the mode prefix maps are stored with, for display only
 function formatMapName(map) {
@@ -192,7 +181,7 @@ export function renderCollectibleDetail(param) {
             <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
-                    <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(item.rarity?.color ?? '#a855f7'))}">
+                    <div class="skin-detail-art" style="${rarityStyle(item.rarity?.color)}">
                         ${item.rarity ? `<span class="skin-rarity">${escapeHtml(item.rarity.name)}</span>` : ''}
                         ${item.image ? `<img class="skin-detail-img" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : '<div class="skin-img-placeholder"></div>'}
                     </div>

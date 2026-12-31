@@ -5,19 +5,8 @@ import { wearTiersFor } from '../utils/wear-tiers.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { rarityStyle } from '../utils/rarity.js';
 import { attachBackButton } from '../components/back-button.js';
-
-//same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
-function darken(hex, factor) {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgb(${Math.round(r * factor)}, ${Math.round(g * factor)}, ${Math.round(b * factor)})`;
-}
-
-function rarityGradient(hex) {
-    return `radial-gradient(ellipse at 50% 35%, ${hex} 0%, ${darken(hex, 0.4)} 55%, ${darken(hex, 0.1)} 100%)`;
-}
 
 const VARIANT_LABELS = { normal: 'Normal', stattrak: 'StatTrak™' };
 
@@ -186,7 +175,7 @@ export function renderSkinDetail(param) {
             <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
-                    <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(s.rarity.color))}">
+                    <div class="skin-detail-art" style="${rarityStyle(s.rarity.color)}">
                         <span class="skin-rarity">${escapeHtml(s.rarity.name)}</span>
                         ${s.image ? `<img class="skin-detail-img" src="${escapeHtml(s.image)}" alt="${weaponName} | ${name}">` : '<div class="skin-img-placeholder"></div>'}
                     </div>

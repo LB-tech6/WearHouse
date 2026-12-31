@@ -5,6 +5,7 @@ import { getPrices } from '../api/prices.js';
 import { priceSpan, applyPrice, toUsd } from '../utils/currency.js';
 import { WEAR_TIERS, wearTiersFor } from '../utils/wear-tiers.js';
 import { escapeHtml } from '../utils/escape.js';
+import { rarityStyle } from '../utils/rarity.js';
 import {
     computeGoldOutcomes, computeStandardOutcomes, parseRareItemName,
     TradeUpValidationError, GOLD_INPUT_COUNT, STANDARD_INPUT_COUNT, assertOutcomesSumToOne,
@@ -91,17 +92,6 @@ document.addEventListener('click', e => {
         .forEach(el => el.classList.remove('open'));
 });
 
-
-function darken(hex, factor) {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgb(${Math.round(r * factor)}, ${Math.round(g * factor)}, ${Math.round(b * factor)})`;
-}
-
-function rarityGradient(hex) {
-    return `radial-gradient(ellipse at 50% 35%, ${hex} 0%, ${darken(hex, 0.6)} 55%, ${darken(hex, 0.1)} 100%)`;
-}
 
 //one toolbar dropdown field - same custom-select look as the header's locale/currency pickers, not the browser's native <select> popup.
 //searchable fields (lots of options, e.g. Collection) also get a hidden search input that replaces the button while open
@@ -190,7 +180,7 @@ function wireDropdown(fieldEl, onSelect, searchable = false) {
 function renderTradeupCard(skin, collection, collectionImage) {
     const stattrakSuffix = currentCategory() === 'StatTrak' ? ' <sup class="stattrak-badge">StatTrak™</sup>' : '';
     return `
-    <div class="skin-card tradeup-card" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" style="background: ${escapeHtml(rarityGradient(skin.rarity.color))}">
+    <div class="skin-card tradeup-card" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" style="${rarityStyle(skin.rarity.color)}">
         <div class="tradeup-price-row">
             <span class="tradeup-price-pill tradeup-price-low">…</span>
             <span class="tradeup-price-sep">–</span>
@@ -255,7 +245,7 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
     if (float === null) float = formatFloat(skin.minFloat + 0.02);
     const stattrakSuffix = currentCategory() === 'StatTrak' ? ' <sup class="stattrak-badge">StatTrak™</sup>' : '';
     const cardHTML = `
-        <div class="skin-card tradeup-card-right" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" data-collection="${escapeHtml(collection)}" style="background: ${escapeHtml(rarityGradient(skin.rarity.color))}">
+        <div class="skin-card tradeup-card-right" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" data-collection="${escapeHtml(collection)}" style="${rarityStyle(skin.rarity.color)}">
             <div class="tradeup-price-row">
                 <span class="tradeup-price-pill">…</span>
             </div>

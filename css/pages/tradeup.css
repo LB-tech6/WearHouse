@@ -34,7 +34,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 24px;
+    gap: 14px;
     margin-top: 20px; /* sits below the skin cards/placeholders in .tradeup-right-col, not above the columns */
     padding: 16px 24px;
     background: var(--card);
@@ -51,12 +51,10 @@
 }
 
 .tradeup-outcomes-stats {
-    display: flex;
-    flex: 1;
-    flex-wrap: nowrap;
+    display: grid;
+    flex-basis: 100%; /* its own row, under the title */
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 8px;
-    min-width: 0; /* lets the row shrink below its content's natural width instead of overflowing/wrapping */
-    overflow-x: auto; /* fallback if the window's too narrow to fit all 7 even at minimum width */
 }
 
 .tradeup-outcome-stat {
@@ -102,7 +100,7 @@
 
 .tradeup-possible-outcomes {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
     margin-top: 20px;
 }
@@ -111,8 +109,7 @@
     padding: 12px 10px;
 }
 
-/* same pill recipe as .tradeup-price-pill (blurred dark pill), just absolutely positioned into the card's corner
-   instead of sitting in normal flow - z-index: 1 needed to clear .skin-card::before/::after's scrim+sheen overlays */
+/* same pill as .tradeup-price-pill, in the corner of the card */
 .profit-per-skin {
     position: absolute;
     top: 10px;
@@ -407,7 +404,7 @@
 
 .tradeup-right {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
 }
 
@@ -428,11 +425,6 @@
     transform: none;
     border-color: var(--border);
     box-shadow: none;
-}
-
-.tradeup-slot-placeholder::before,
-.tradeup-slot-placeholder::after {
-    display: none;
 }
 
 .tradeup-slot-placeholder > *:not(.tradeup-slot-icon) {
@@ -480,18 +472,6 @@
 .skin-card.tradeup-card-right,
 .skin-card.tradeup-outcome-card {
     overflow: visible; /* these cards are narrow (6 per row) - a collection-name tooltip is often wider than the card itself */
-}
-
-/* .skin-card::before/::after (scrim + sheen overlays) fill the card edge-to-edge with no border-radius of their own -
-   overflow: hidden was what clipped them into the card's rounded shape, so now that it's gone they need their own
-   matching radius or their square corners poke out past the rounded card background */
-.skin-card.tradeup-card::before,
-.skin-card.tradeup-card::after,
-.skin-card.tradeup-card-right::before,
-.skin-card.tradeup-card-right::after,
-.skin-card.tradeup-outcome-card::before,
-.skin-card.tradeup-outcome-card::after {
-    border-radius: inherit;
 }
 
 /* .skin-card:hover applies a transform, which creates a new stacking context - without this, a hovered card's escaping
@@ -872,12 +852,6 @@
 
     #tfCollection .custom-select-opt {
         white-space: normal;
-    }
-
-    .tradeup-outcomes-stats {
-        display: grid;
-        flex-basis: 100%; /* its own row, under the title */
-        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     }
 
     .tradeup-left,
