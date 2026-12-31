@@ -104,6 +104,7 @@ cp .env.example .env     # then fill it in
 Then set up the database and pull the data:
 
 ```bash
+psql -d wearhouse -f server/schema-prices.sql
 psql -d wearhouse -f server/schema-auth.sql
 psql -d wearhouse -f server/schema-indexes.sql
 psql -d wearhouse -f server/schema-views.sql
