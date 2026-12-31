@@ -7,6 +7,7 @@ import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { WEAR_TIERS, wearTiersFor } from '../utils/wear-tiers.js';
 import { escapeHtml } from '../utils/escape.js';
 import { isPlainClick, skinLink } from '../utils/links.js';
+import { tradeupMoney } from '../utils/tradeup-money.js';
 import { rarityStyle } from '../utils/rarity.js';
 import {
     computeGoldOutcomes, computeStandardOutcomes, parseRareItemName,
@@ -46,6 +47,11 @@ function saveTradeupState() {
 //drift out of sync, and so the returned key ('FN'/'MW'/...) matches exactly what getPrices()'s data is keyed by
 function tierKeyForFloat(float) {
     return (WEAR_TIERS.find(t => float < t.max) || WEAR_TIERS[WEAR_TIERS.length - 1]).key;
+}
+
+//a skin's name with the wear its price is for, e.g. "AK-47 | Redline (Field-Tested)"
+function nameWithWear(name, float) {
+    return `${name} (${WEAR_TIERS.find(t => t.key === tierKeyForFloat(float)).label})`;
 }
 
 //rounds to at most 5 decimals without padding trailing zeros (0.02000 -> 0.02, 0.123456 -> 0.12346) -
@@ -238,7 +244,15 @@ function renderTradeupSlotPlaceholder() {
     </div>`;
 }
 
-function renderTradeupRight(weapon, name, skins, float = null, priceData = null) {
+//the price on a skin that's been added. An empty data-usd means there isn't one, and none at all means it's loading
+function showInputPrice(card, usd) {
+    const pill = card.querySelector('.tradeup-price-pill');
+    applyPrice(pill, usd);
+    if (usd === null) pill.textContent = 'No price';
+}
+
+//priceData is what getPrices() gave for this skin before, which is null for a skin with no prices at all
+function renderTradeupRight(weapon, name, skins, float = null, priceData = undefined) {
     const rightGrid = document.getElementById('tradeup-right');
     const { skin, collection, collectionImage } = skins.find(s => s.skin.weapon === weapon && s.skin.name === name);
     //0.035 isn't valid for every skin (some have a minFloat above it, or a maxFloat below it) - can't be a fixed
@@ -308,14 +322,13 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
     const applyPrices = prices => {
         cardEl._prices = prices;
         const variant = currentCategory() === 'StatTrak' ? 'stattrak' : 'normal';
-        const value = cheapestPrice(prices, tierKeyForFloat(float), variant);
-        applyPrice(cardEl.querySelector('.tradeup-price-pill'), value);
+        showInputPrice(cardEl, cheapestPrice(prices, tierKeyForFloat(float), variant));
         const rightGridEl = document.getElementById('tradeup-right');
         const limit = skin.rarity.name === 'Covert' ? 5 : 10;
         if (rightGridEl.querySelectorAll('.tradeup-card-right').length === limit) updateOutcomes();
     };
 
-    if (priceData) {
+    if (priceData !== undefined) {
         applyPrices(priceData);
     } else {
         getPrices(skin.defIndex, skin.paintIndex).then(applyPrices);
@@ -337,8 +350,7 @@ function updateRightPanelForCategory() {
         if (nameEl) nameEl.innerHTML = `${escapeHtml(skin.name)}${isStatTrak ? ' <sup class="stattrak-badge">StatTrak™</sup>' : ''}`; //innerHTML, not textContent - <sup> needs to render as an element, not literal text
 
         const float = parseFloat(cardEl.querySelector('.tradeup-float-input')?.value) || 0;
-        const value = cheapestPrice(cardEl._prices, tierKeyForFloat(float), variant);
-        applyPrice(cardEl.querySelector('.tradeup-price-pill'), value);
+        showInputPrice(cardEl, cheapestPrice(cardEl._prices, tierKeyForFloat(float), variant));
     });
     updateOutcomes(); //cost (and everything derived from it) needs recalculating against the new prices
 }
@@ -370,21 +382,15 @@ async function updateOutcomes(collections, cases, skins) {
     const cards = [...rightGrid.querySelectorAll('.tradeup-card-right')];
     if (cards.length !== (cards[0]?.dataset.rarity === 'Covert' ? 5 : 10)) return clearOutcomes();
 
-    const total = cards
-        .map(card => card.querySelector('.tradeup-price-pill'))
-        .reduce((sum, pill) => sum + (parseFloat(pill.dataset.usd) || 0), 0);
+    const inputs = cards.map(card => {
+        const { usd } = card.querySelector('.tradeup-price-pill').dataset;
+        const float = parseFloat(card.querySelector('.tradeup-float-input').value) || 0;
+        return { name: nameWithWear(`${card.dataset.weapon} | ${card.dataset.name}`, float), usd };
+    });
+    if (inputs.some(({ usd }) => usd === undefined)) return clearOutcomes(); //still loading. Each price runs this again when it arrives
+    const inputPrices = inputs.map(({ usd }) => (usd === '' ? null : parseFloat(usd)));
 
-    const possibleOutcomes = await renderSkinOutcomes(collections, cases, skins, total);
-
-    //reads straight off the rendered outcome cards (raw usd + probability text), same DOM-reading approach as
-    //`total` above, rather than the raw possibleOutcomes data - keeps this in sync with whatever's actually on screen
-    const profitChance = [...document.querySelectorAll('.tradeup-outcome-card')]
-        .map(card => ({
-            price: parseFloat(card.querySelector('.tradeup-outcome-price [data-usd]')?.dataset.usd) || 0,
-            probability: parseFloat(card.querySelector('.probability-per-skin').textContent.replace('%', '')) || 0,
-        }))
-        .filter(({ price }) => price > total)
-        .reduce((sum, { probability }) => sum + probability, 0).toFixed(2);
+    const possibleOutcomes = await renderSkinOutcomes(collections, cases, skins, tradeupMoney(inputPrices, []).cost);
 
     let averageFloat = 0;
     if (possibleOutcomes.length) {
@@ -392,21 +398,13 @@ async function updateOutcomes(collections, cases, skins) {
         averageFloat = formatFloat(floatSum / possibleOutcomes.length);
     }
 
-    //profit/loss only makes sense against outcomes that actually got a real price back
-    const pricedOutcomes = possibleOutcomes.filter(skin => skin.price !== null);
-    let maxProfit = 0;
-    let maxLoss = 0;
-    if (pricedOutcomes.length) {
-        const prices = pricedOutcomes.map(skin => skin.price);
-        maxProfit = Math.max(...prices) - total;
-        maxLoss = Math.min(...prices) - total;
-    }
-
-    const expectedValue = pricedOutcomes.reduce((sum, skin) => sum + (skin.probability ?? 0) * skin.price, 0);
-    const profitability = total > 0 ? (expectedValue / total * 100).toFixed(2) : 0;
-    const averageProfit = expectedValue - total;
-
-    document.getElementById('tradeup-outcomes').outerHTML = outcomes({ cost: total, averageFloat, profitChance, profitability, averageProfit, maxProfit, maxLoss });
+    document.getElementById('tradeup-outcomes').outerHTML = outcomesSummary({
+        averageFloat,
+        ...tradeupMoney(inputPrices, possibleOutcomes),
+        unpricedInputs: inputs.filter(({ usd }) => usd === '').map(({ name }) => name),
+        unpricedOutcomes: possibleOutcomes.filter(({ price }) => price === null)
+            .map(({ name, phase, outputFloat }) => nameWithWear(phase ? `${name} | ${phase}` : name, outputFloat)),
+    });
 }
 
 //there's nothing to say about a trade-up until it's full
@@ -424,45 +422,42 @@ function progressText(added, needed) {
     return `All ${needed} added. Here's what you could get.`;
 }
 
-function outcomes({ averageFloat = 0, cost = 0, profitChance = 0, profitability = 0, averageProfit = 0, maxProfit = 0, maxLoss = 0 }) {
-    const profitabilityClass = profitability < 100 ? 'tradeup-outcome-value--negative' : 'tradeup-outcome-value--positive';
+const MOST_NAMES = 5; //a knife trade-up can have dozens of results. The rest are marked on their own cards
+
+function nameList(names) {
+    const unique = [...new Set(names)];
+    const more = unique.length - MOST_NAMES;
+    return unique.slice(0, MOST_NAMES).map(escapeHtml).join(', ') + (more > 0 ? ` and ${more} more, marked on their cards` : '');
+}
+
+//The box of totals. cost and profit are null when a price they need is missing: they're left out, and it says which
+//skins are the reason.
+export function outcomesSummary({ averageFloat, cost, profit, unpricedInputs, unpricedOutcomes }) {
     const signClass = amount => (amount < 0 ? 'tradeup-outcome-value--negative' : 'tradeup-outcome-value--positive');
+    const stat = (label, value, valueClass = '') => `
+            <div class="tradeup-outcome-stat">
+                <span class="tradeup-outcome-label">${label}</span>
+                <span class="tradeup-outcome-value ${valueClass}">${value}</span>
+            </div>`;
     return `
     <div class="tradeup-outcomes" id="tradeup-outcomes">
         <h2 class="tradeup-outcomes-title">Outcomes</h2>
+        ${unpricedInputs.length ? `<p class="tradeup-unpriced"><strong>No price for skins you added:</strong> ${nameList(unpricedInputs)}. The cost and profit are hidden, because they would be wrong. To type in a price, press the $ button on the skin.</p>` : ''}
+        ${unpricedOutcomes.length ? `<p class="tradeup-unpriced"><strong>No price for possible results:</strong> ${nameList(unpricedOutcomes)}. The profit is hidden, because it would be wrong.</p>` : ''}
         <div class="tradeup-outcomes-stats">
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Avg Adjusted Float</span>
-                <span class="tradeup-outcome-value">${averageFloat}</span>
-            </div>
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Cost</span>
-                <span class="tradeup-outcome-value" id="tradeup-outcome-value">${priceSpan(cost)}</span>
-            </div>
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Profit Chances</span>
-                <span class="tradeup-outcome-value">${profitChance}%</span>
-            </div>
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Profitability</span>
-                <span class="tradeup-outcome-value ${profitabilityClass}">${profitability}%</span>
-            </div>
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Average Profit</span>
-                <span class="tradeup-outcome-value ${signClass(averageProfit)}">${priceSpan(averageProfit)}</span>
-            </div>
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Max Profit</span>
-                <span class="tradeup-outcome-value ${signClass(maxProfit)}">${priceSpan(maxProfit)}</span>
-            </div>
-            <div class="tradeup-outcome-stat">
-                <span class="tradeup-outcome-label">Max Loss</span>
-                <span class="tradeup-outcome-value ${signClass(maxLoss)}">${priceSpan(maxLoss)}</span>
-            </div>
+            ${stat('Avg Adjusted Float', averageFloat)}
+            ${cost === null ? '' : stat('Cost', priceSpan(cost))}
+            ${profit === null ? '' : `
+            ${stat('Profit Chances', `${profit.chance}%`)}
+            ${stat('Profitability', `${profit.profitability}%`, profit.profitability < 100 ? 'tradeup-outcome-value--negative' : 'tradeup-outcome-value--positive')}
+            ${stat('Average Profit', priceSpan(profit.average), signClass(profit.average))}
+            ${stat('Max Profit', priceSpan(profit.max), signClass(profit.max))}
+            ${stat('Max Loss', priceSpan(profit.min), signClass(profit.min))}`}
         </div>
     </div>`;
 }
 
+//total is null when the cost isn't known, and then no card can say what it would make or lose
 async function renderSkinOutcomes(collections, cases, skins, total) {
     const rightGrid = document.getElementById('tradeup-right');
     const gridRarity = rightGrid.querySelector('.tradeup-card-right')?.dataset.rarity;
@@ -525,14 +520,14 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
         return { ...skin, price, defIndex: fullSkin.defIndex, paintIndex: fullSkin.paintIndex };
     }));
 
-    //most expensive first - null (?? -Infinity) sinks unpriced "N/A" cards to the bottom instead of NaN-ing the sort
+    //most expensive first - null (?? -Infinity) sinks unpriced cards to the bottom instead of NaN-ing the sort
     pricedOutcomes.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
 
     const cardsHTML = pricedOutcomes.map(skin => {
         const outputFloat = formatFloat(skin.outputFloat);
-        const profit = skin.price !== null ? skin.price - total : null;
+        const profit = skin.price !== null && total !== null ? skin.price - total : null;
         const [weapon, name] = skin.name.split('|').map(n => n.trim());
-        const cardClass = skin.price === null ? '' : skin.price > total ? 'tradeup-outcome-card--positive' : 'tradeup-outcome-card--negative';
+        const cardClass = profit === null ? '' : profit > 0 ? 'tradeup-outcome-card--positive' : 'tradeup-outcome-card--negative';
         const tag = skin.defIndex != null ? 'a' : 'div'; //couldn't be matched to a real skin, so there's no page to go to
         const href = skin.defIndex != null ? `href="${skinLink(skin.defIndex, skin.paintIndex)}"` : '';
         return `
@@ -556,7 +551,7 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
                 <p class="tradeup-outcome-skin">${escapeHtml(name)}  ${skin.phase ? `- ${escapeHtml(skin.phase)}` : ''}${isStatTrak ? ' <sup class="stattrak-badge">StatTrak™</sup>' : ''}</p>
             </div>
             <p class="tradeup-outcome-float">${tierKeyForFloat(outputFloat)} - ${outputFloat}</p>
-            <p class="tradeup-outcome-price">${priceSpan(skin.price)}</p>
+            <p class="tradeup-outcome-price">${priceSpan(skin.price, 'No price yet')}</p>
         </${tag}>`;
     });
 
@@ -905,7 +900,8 @@ export function renderTradeup() {
                 const priceInput = document.getElementById('tradeupPricePopupInput');
                 //typed against whatever currency is currently displayed, so it's converted back to usd for storage -
                 //everything else in this file works in usd internally and only converts at render time
-                applyPrice(activePriceCard.querySelector('.tradeup-price-pill'), toUsd(parseFloat(priceInput.value) || 0));
+                const typed = parseFloat(priceInput.value);
+                if (typed >= 0) showInputPrice(activePriceCard, toUsd(typed)); //an empty box leaves the price as it was
                 pricePopup.classList.remove('open');
                 const limit = activePriceCard.dataset.rarity === 'Covert' ? 5 : 10;
                 const cardNum = rightGrid.querySelectorAll('.tradeup-card-right').length;
@@ -966,7 +962,7 @@ export function renderTradeup() {
                     //recompute the price fresh from the price grid and lose that override
                     const sourcePill = card.querySelector('.tradeup-price-pill');
                     const sourceUsd = sourcePill.dataset.usd ? parseFloat(sourcePill.dataset.usd) : null;
-                    if (sourceUsd !== null) applyPrice(newCard.querySelector('.tradeup-price-pill'), sourceUsd);
+                    if (sourceUsd !== null) showInputPrice(newCard, sourceUsd);
                     syncSlotCount();
                 }
                 if (cardNum === 0) syncRarityLock();
@@ -979,8 +975,7 @@ export function renderTradeup() {
             if (floatInput) {
                 const card = floatInput.closest('.tradeup-card-right');
                 const variant = currentCategory() === 'StatTrak' ? 'stattrak' : 'normal';
-                const value = cheapestPrice(card._prices, tierKeyForFloat(parseFloat(floatInput.value) || 0), variant);
-                applyPrice(card.querySelector('.tradeup-price-pill'), value);
+                showInputPrice(card, cheapestPrice(card._prices, tierKeyForFloat(parseFloat(floatInput.value) || 0), variant));
                 const limit = card.dataset.rarity === 'Covert' ? 5 : 10;
                 const cardNum = rightGrid.querySelectorAll('.tradeup-card-right').length;
                 if (cardNum === limit) updateOutcomes(collections, cases, skins);

@@ -55,6 +55,17 @@
     color: var(--text);
 }
 
+.tradeup-unpriced {
+    flex-basis: 100%;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--text-sec);
+}
+
+.tradeup-unpriced strong {
+    color: var(--text);
+}
+
 .tradeup-outcomes-stats {
     display: grid;
     flex-basis: 100%; /* its own row, under the title */
