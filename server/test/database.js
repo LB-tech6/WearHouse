@@ -16,6 +16,10 @@ export function readmeSchemaFiles() {
     return [...new Set([...readme.matchAll(/^.*\bpsql\b.*(server\/schema-[\w-]+\.sql)/gm)].map(match => match[1]))];
 }
 
+//Leaves out the logins, which belong to the whole Postgres server and so would be left behind on it afterwards.
+//roles.test.js covers those, and cleans up.
+export const tableSchemaFiles = () => readmeSchemaFiles().filter(file => file !== 'server/schema-roles.sql');
+
 //Empties wearhouse_test, sets it up the way the README does, and returns an open connection to it. Takes the
 //test's own context so the connection is closed when the test ends, pass or fail - an open one keeps Node running.
 export async function setUpDatabase(t, { fakeData = false } = {}) {
@@ -28,7 +32,7 @@ export async function setUpDatabase(t, { fakeData = false } = {}) {
     }
 
     await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
-    const files = readmeSchemaFiles();
+    const files = tableSchemaFiles();
     if (fakeData) files.push('server/test/seed.sql');
     for (const file of files) await db.query(fs.readFileSync(new URL(file, REPO), 'utf-8'));
     return db;

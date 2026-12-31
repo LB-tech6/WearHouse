@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
 
 const { Pool } = pg;
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new Pool({ connectionString: process.env.SYNC_DATABASE_URL || process.env.DATABASE_URL });
 //without this, Postgres dropping an idle connection between batches would crash the script
 pool.on('error', err => console.error('Lost a database connection, will reconnect:', err.message));
 

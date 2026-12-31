@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { databaseUrl, readmeSchemaFiles, setUpDatabase, skip } from './database.js';
+import { databaseUrl, readmeSchemaFiles, setUpDatabase, skip, tableSchemaFiles } from './database.js';
 import { startServer } from './start-server.js';
 
 test('the README runs every schema file', () => {
@@ -25,7 +25,7 @@ test('the schema files can be run a second time without losing prices', { skip }
     const db = await setUpDatabase(t, { fakeData: true });
     const count = async () => (await db.query('SELECT count(*)::int AS n FROM price_history')).rows[0].n;
     const before = await count();
-    for (const file of readmeSchemaFiles()) {
+    for (const file of tableSchemaFiles()) {
         await db.query(fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf-8'));
     }
     assert.equal(await count(), before);

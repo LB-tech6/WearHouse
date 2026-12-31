@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKINS_PATH = path.join(__dirname, '..', 'data', 'skins.json'); //the json file that holds all of the skins
 
 const { Pool } = pg; //connection pool with a set of reusable connections to postgres
-const pool = new Pool({ connectionString: process.env.DATABASE_URL }); //creates the pool ready for a pool.query()
+const pool = new Pool({ connectionString: process.env.SYNC_DATABASE_URL || process.env.DATABASE_URL }); //creates the pool ready for a pool.query()
 //without this, Postgres dropping an idle connection between batches would crash the script
 pool.on('error', err => console.error('Lost a database connection, will reconnect:', err.message));
 

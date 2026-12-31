@@ -93,7 +93,9 @@ cp .env.example .env     # then fill it in
 
 `.env` wants:
 
-- `DATABASE_URL` - Postgres connection string
+- `DATABASE_URL` - Postgres connection string for the website
+- `SYNC_DATABASE_URL` - Postgres connection string for the sync scripts. Leave it out and they use
+  `DATABASE_URL`.
 - `CS2CAP_API_KEY` - for prices, from cs2c.app
 - `STEAM_API_KEY` - for sign-in, from steamcommunity.com/dev/apikey. Leave it out and the site
   still works, just without login.
@@ -108,6 +110,7 @@ psql -d wearhouse -f server/schema-prices.sql
 psql -d wearhouse -f server/schema-auth.sql
 psql -d wearhouse -f server/schema-indexes.sql
 psql -d wearhouse -f server/schema-views.sql
+psql -d wearhouse -f server/schema-roles.sql
 
 node scripts/sync-catalog.js       # catalog into data/*.json
 node server/sync-skin-prices.js    # prices into Postgres
@@ -115,6 +118,33 @@ node server/sync-item-prices.js
 
 cd server && npm start             # http://localhost:3001
 ```
+
+### Database logins
+
+`schema-roles.sql` makes two logins, so nothing that runs day to day connects as the Postgres admin:
+
+| Login | Used by | Can do |
+| --- | --- | --- |
+| `wearhouse_web` | the website, in `DATABASE_URL` | read current prices, save users and their sessions |
+| `wearhouse_sync` | the sync scripts, in `SYNC_DATABASE_URL` | add new prices and refresh the current ones |
+
+They start with placeholder passwords that anyone can read in this repo, so change both straight away.
+`openssl rand -hex 24` makes a good one, and has no symbols that would need escaping in a connection string:
+
+```bash
+psql -d wearhouse -c '\password wearhouse_web'
+psql -d wearhouse -c '\password wearhouse_sync'
+```
+
+Then put them in `server/.env`:
+
+```
+DATABASE_URL=postgres://wearhouse_web:website_password@localhost:5432/wearhouse
+SYNC_DATABASE_URL=postgres://wearhouse_sync:sync_password@localhost:5432/wearhouse
+```
+
+Keep using the admin login for the `schema-*.sql` files. If you ever run `schema-views.sql` again, run
+`schema-roles.sql` after it, because rebuilding the views drops the permissions on them.
 
 The price syncs are what you run on a schedule. `sync-skins.bat` and `sync-items.bat` are there for
 Windows Task Scheduler and log to `sync.log`.
