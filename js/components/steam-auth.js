@@ -1,4 +1,5 @@
 import { getMe, loginUrl, logout } from '../api/auth.js';
+import { escapeHtml } from '../utils/escape.js';
 
 //Swaps the header's static "Sign in through Steam" box for the signed-in profile once /api/me
 //comes back. The signed-out markup stays in index.html so it renders immediately rather than
@@ -17,7 +18,7 @@ export async function initSteamAuth() {
 
     box.dataset.signedIn = 'true';
     box.innerHTML = `
-        ${user.avatar ? `<img class="steam-avatar" src="${user.avatar}" alt="">` : ''}
+        ${user.avatar ? `<img class="steam-avatar" src="${escapeHtml(user.avatar)}" alt="">` : ''}
         <span class="steam-user"></span>
         <button class="steam-logout" type="button" title="Sign out">Sign out</button>
     `;

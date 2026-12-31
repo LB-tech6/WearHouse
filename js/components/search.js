@@ -4,6 +4,7 @@ import { getCollections } from '../api/collections.js';
 import { getSkins } from '../api/skins.js'
 import { getAgents, getCharms, getPatches, getMusicKits, getGraffiti, getPins, getStickers } from '../api/collectibles.js';
 import { getHighlights } from '../api/highlights.js';
+import { escapeHtml } from '../utils/escape.js';
 
 const CATEGORIES = ['all', 'cases', 'collections', 'pistols', 'smgs', 'rifles', 'heavy', 'knives', 'gloves'];
 
@@ -34,8 +35,8 @@ async function populateDropdowns() {
         if (!el || !categoryData[cat]) return;
         el.innerHTML = categoryData[cat]
             .map(w => {
-                const name  = typeof w === 'string' ? w : w.name;
-                const image = typeof w === 'string' ? null : w.image;
+                const name  = escapeHtml(typeof w === 'string' ? w : w.name);
+                const image = typeof w === 'string' ? null : escapeHtml(w.image);
                 return `<button class="cat-weapon">
                     ${image ? `<img class="cat-weapon-thumb" src="${image}" alt="">` : '<span class="cat-weapon-thumb cat-weapon-thumb--empty"></span>'}
                     ${name}
@@ -149,17 +150,17 @@ export function initSearch() {
 
         resultsEl.innerHTML = filtered.length ? filtered.map(f => {
             const dataAttr = f.kind === 'skin' ? `data-def="${f.defIndex}" data-paint="${f.paintIndex}"`
-                : f.kind === 'crate' ? `data-crate="${f.name}"`
-                : f.kind === 'collectible' ? `data-collectible="${f.slug}" data-id="${f.id}"`
-                : f.kind === 'sticker' ? `data-sticker-id="${f.id}"`
-                : `data-weapon="${f.name}"`;
+                : f.kind === 'crate' ? `data-crate="${escapeHtml(f.name)}"`
+                : f.kind === 'collectible' ? `data-collectible="${f.slug}" data-id="${escapeHtml(f.id)}"`
+                : f.kind === 'sticker' ? `data-sticker-id="${escapeHtml(f.id)}"`
+                : `data-weapon="${escapeHtml(f.name)}"`;
             const label = f.kind === 'skin' ? `${f.weapon}${f.name ? ` | ${f.name}` : ''}${f.phase ? ` | ${f.phase}` : ''}`
                 : f.slug === 'agents' ? f.marketHashName
                 : f.name;
             return `
             <div class="search-result" ${dataAttr}>
-                ${f.image ? `<img class="search-result-img" src="${f.image}" alt="${f.name}">` : '<span class="search-result-img search-result-img--empty"></span>'}
-                <span class="search-result-name">${label}</span>
+                ${f.image ? `<img class="search-result-img" src="${escapeHtml(f.image)}" alt="${escapeHtml(f.name)}">` : '<span class="search-result-img search-result-img--empty"></span>'}
+                <span class="search-result-name">${escapeHtml(label)}</span>
             </div>`;
         }).join('') : '<p class="explore-empty">No results found.</p>';
     }

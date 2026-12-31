@@ -6,6 +6,7 @@ import { getAgents, getCharms, getPatches, getMusicKits, getGraffiti, getPins, g
 import { getHighlights } from '../api/highlights.js';
 import { getPrices, getItemPrice } from '../api/prices.js';
 import { priceSpan } from '../utils/currency.js';
+import { escapeHtml } from '../utils/escape.js';
 
 function darken(hex, factor) {
     const r = parseInt(hex.slice(1, 3), 16);
@@ -21,8 +22,8 @@ function rarityGradient(hex) {
 function renderCrateSection (items, title) {
     let goldItems = []
     const cards = items.map(i => {
-        const name = i.name;
-        const img = i.image;
+        const name = escapeHtml(i.name);
+        const img = escapeHtml(i.image);
         if (i.contains_rare) goldItems.push(...i.contains_rare); //collections don't have a contains_rare field at all
         const count = i.contains ? i.contains.length : 0;
 
@@ -62,9 +63,9 @@ function explorePageSorting(skins, weaponData) {
         const weapons = weaponData[category];
 
         const cards = weapons.map(w => {
-            const weapon = w.name;
-            const count = counts[weapon] ?? 0;
-            const img = skins.find(s => s.weapon === weapon)?.image;
+            const weapon = escapeHtml(w.name);
+            const count = counts[w.name] ?? 0;
+            const img = escapeHtml(skins.find(s => s.weapon === w.name)?.image);
 
             return `
             <button class="weapon-card" data-weapon="${weapon}">
@@ -167,21 +168,23 @@ export function renderSkinCard(skins, weapon) {
     sortByRarity(skins, sortDescending)
 
     if (skins.length === 0) {
-        return `<p class="explore-empty">No skins available for ${weapon} yet.</p>`;
+        return `<p class="explore-empty">No skins available for ${escapeHtml(weapon)} yet.</p>`;
     }
     const cards = skins.map(s => {
+        const weaponName = escapeHtml(s.weapon);
+        const name = escapeHtml(s.name);
 
         return `
-        <div class="skin-card" data-def="${s.defIndex}" data-paint="${s.paintIndex}" style="background: ${rarityGradient(s.rarity.color)}">
-            <span class="skin-rarity">${s.rarity.name}</span>
-            ${s.image ? `<img class="skin-img" loading="lazy" src="${s.image}" alt="${s.weapon}${s.name ? ' | ' + s.name : ''}">` : '<div class="skin-img-placeholder"></div>'}
+        <div class="skin-card" data-def="${s.defIndex}" data-paint="${s.paintIndex}" style="background: ${escapeHtml(rarityGradient(s.rarity.color))}">
+            <span class="skin-rarity">${escapeHtml(s.rarity.name)}</span>
+            ${s.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(s.image)}" alt="${weaponName}${name ? ' | ' + name : ''}">` : '<div class="skin-img-placeholder"></div>'}
             ${s.minFloat != null ? `
             <div class="wear-bar" data-tooltip="Float range: ${s.minFloat} – ${s.maxFloat}">
                 <span class="wear-bar-marker" style="left: ${s.minFloat * 100}%"></span>
                 <span class="wear-bar-marker" style="left: ${s.maxFloat * 100}%"></span>
             </div>` : ''}
-            <span class="skin-weapon">${s.category === "Knives" || s.category === "Gloves" ? `★ ${s.weapon}` : s.weapon}</span>
-            <p class="skin-name">${s.name ?? ''}${s.phase ? ` | ${s.phase}` : ''}</p>
+            <span class="skin-weapon">${s.category === "Knives" || s.category === "Gloves" ? `★ ${weaponName}` : weaponName}</span>
+            <p class="skin-name">${name}${s.phase ? ` | ${escapeHtml(s.phase)}` : ''}</p>
             <div class="skinCardSpecialContainer">
                 <div class="skin-badges">
                     <span class="skin-badge skin-badge--normal">Normal</span>
@@ -207,7 +210,7 @@ function renderCrateContentsCard(items, crateName, skins, stickers) {
     sortByRarity(items, sortDescending)
 
     if (!items || items.length === 0) {
-        return `<p class="explore-empty">Nothing found for ${crateName}.</p>`;
+        return `<p class="explore-empty">Nothing found for ${escapeHtml(crateName)}.</p>`;
     }
     const cards = items.map(i => {
         const name = i.name;
@@ -225,17 +228,17 @@ function renderCrateContentsCard(items, crateName, skins, stickers) {
     //sticker capsule contents aren't skins - i.id doesn't match stickers.json's id scheme, so look up by name instead
     const stickerMatch = !match ? stickers?.find(s => s.name === name) : null;
         return `
-        <div class="skin-card" ${match ? `data-def="${match.defIndex}" data-paint="${match.paintIndex}"` : `data-sticker-id="${stickerMatch ? stickerMatch.id : i.id}"`} style="background: ${rarityGradient(i.rarity.color)}">
-            <span class="skin-rarity">${i.rarity.name}</span>
-            ${i.image ? `<img class="skin-img" loading="lazy" src="${i.image}" alt="${name}">` : '<div class="skin-img-placeholder"></div>'}
+        <div class="skin-card" ${match ? `data-def="${match.defIndex}" data-paint="${match.paintIndex}"` : `data-sticker-id="${escapeHtml(stickerMatch ? stickerMatch.id : i.id)}"`} style="background: ${escapeHtml(rarityGradient(i.rarity.color))}">
+            <span class="skin-rarity">${escapeHtml(i.rarity.name)}</span>
+            ${i.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(i.image)}" alt="${escapeHtml(name)}">` : '<div class="skin-img-placeholder"></div>'}
             ${match ? `
             <div class="wear-bar" data-tooltip="Float range: ${minFloat} – ${maxFloat}">
                 <span class="wear-bar-marker" style="left: ${minFloat * 100}%"></span>
                 <span class="wear-bar-marker" style="left: ${maxFloat * 100}%"></span>
             </div>
             ` : ''}
-            <p class="skin-weapon">${weapon}</p>
-            <p class="skin-name">${skin} ${i.phase ? `${i.phase}` : ''}</p>
+            <p class="skin-weapon">${escapeHtml(weapon)}</p>
+            <p class="skin-name">${escapeHtml(skin)} ${escapeHtml(i.phase)}</p>
                 <div class="skinCardSpecialContainer">
                     <div class="skin-badges">
                         <span class="skin-badge skin-badge--normal">Normal</span>
@@ -266,18 +269,18 @@ function renderCrateContentsCard(items, crateName, skins, stickers) {
 //id at all. null for the ~39 old tournament capsules CS2Cap doesn't list, which render with no price block
 //rather than sitting on "Price unavailable" forever.
 function renderCaseCard(crate, crateId) {
-    const name = crate.name;
-    const img = crate.image;
+    const name = escapeHtml(crate.name);
+    const img = escapeHtml(crate.image);
     const csfloatLink = crate.def_index != null ? `https://csfloat.com/search?type=buy_now&def_index=${crate.def_index}` : null; //collections have no def_index - CSFloat has nothing to link to
     const color = crate.rarity?.color ?? '#a855f7'; //collections have no rarity field at all (mixed rarities inside), so fall back to the app's accent color
     return `
-        <div class="case-hero-card" ${crateId != null ? `data-id="${crateId}"` : ''} style="background: ${rarityGradient(color)}">
+        <div class="case-hero-card" ${crateId != null ? `data-id="${escapeHtml(crateId)}"` : ''} style="background: ${escapeHtml(rarityGradient(color))}">
             ${img ? `<img class="case-hero-img" src="${img}" alt="${name}">` : '<div class="skin-img-placeholder"></div>'}
             ${crateId != null ? `
             <div class="skinCardPrices">
                 <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
             </div>` : ''}
-            ${csfloatLink ? `<a class="csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+            ${csfloatLink ? `<a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
         </div>`;
 }
 
@@ -302,7 +305,7 @@ function renderCollectibles(agents, charms, patches, musicKits, graffiti, pins, 
 
     const cards = Object.entries(COLLECTIBLE_TYPES).map(([slug, { label }]) => {
         const items = itemsBySlug[slug];
-        const firstImage = items[0]?.image
+        const firstImage = escapeHtml(items[0]?.image);
         return `
         <button class="weapon-card" data-collectible="${slug}">
             ${firstImage ? `<img class="weapon-card-img" loading="lazy" src="${firstImage}" alt="${label}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
@@ -338,18 +341,19 @@ function renderCollectibleItems(items, label) {
     const csfloatParam = type?.csfloatParam;
 
     const cards = items.map(item => {
+        const name = escapeHtml(item.name);
         const csfloatLink = csfloatParam ? `https://csfloat.com/search?type=buy_now&${csfloatParam}=${item.defIndex ?? item.def_index}` : null;
 
         //highlights have no rarity field at all (not a graded item type), unlike every other collectible here
         return `
-            <div data-slug="${slug}" data-id="${item.id}" class="skin-card" style="background: ${rarityGradient(item.rarity?.color ?? '#a855f7')}">
-                ${item.rarity ? `<span class="skin-rarity">${item.rarity.name}</span>` : ''}
-                ${item.image ? `<img class="skin-img" loading="lazy" src="${item.image}" alt="${item.name}">` : '<div class="skin-img-placeholder"></div>'}
-                <p class="skin-name">${slug === 'agents' ? item.marketHashName : item.name}</p>
+            <div data-slug="${slug}" data-id="${escapeHtml(item.id)}" class="skin-card" style="background: ${escapeHtml(rarityGradient(item.rarity?.color ?? '#a855f7'))}">
+                ${item.rarity ? `<span class="skin-rarity">${escapeHtml(item.rarity.name)}</span>` : ''}
+                ${item.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(item.image)}" alt="${name}">` : '<div class="skin-img-placeholder"></div>'}
+                <p class="skin-name">${slug === 'agents' ? escapeHtml(item.marketHashName) : name}</p>
                     <div class="skinCardPrices">
                         <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
                     </div>
-                    ${csfloatLink ? `<a class="csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+                    ${csfloatLink ? `<a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
             </div>
         `});
     return cards.join('');
@@ -474,7 +478,7 @@ export function renderExplorePage(weapon = null) {
     const isCollectible = weapon && weapon.startsWith('collectible/');
     const collectibleSlug = isCollectible ? weapon.slice('collectible/'.length) : null;
     const collectibleLabel = isCollectible ? COLLECTIBLE_TYPES[collectibleSlug]?.label : null;
-    const title = isCollectible ? collectibleLabel : isCrate ? crateName : weapon;
+    const title = escapeHtml(isCollectible ? collectibleLabel : isCrate ? crateName : weapon); //comes straight from the URL
 
     app.innerHTML = `
         <div class="explore-layout">
@@ -542,11 +546,11 @@ export function renderExplorePage(weapon = null) {
             const goldCount = crate && crate.contains_rare ? crate.contains_rare.length : 0;
             const goldsPreview = crate && crate.contains_rare ? crate.contains_rare.slice(0, 24) : [];
             const goldsMosaic = goldsPreview.length
-                ? `<div class="weapon-card-mosaic">${goldsPreview.map(g => `<img loading="lazy" src="${g.image}" alt="${g.name}">`).join('')}</div>`
+                ? `<div class="weapon-card-mosaic">${goldsPreview.map(g => `<img loading="lazy" src="${escapeHtml(g.image)}" alt="${escapeHtml(g.name)}">`).join('')}</div>`
                 : '<div class="weapon-card-img weapon-card-img--empty"></div>';
 
             const goldsCard = goldCount === 0 ? '' : `
-            <button class="weapon-card weapon-card--mosaic" data-golds="${crateName}" style="background: ${rarityGradient('#ffd700')}">
+            <button class="weapon-card weapon-card--mosaic" data-golds="${escapeHtml(crateName)}" style="background: ${rarityGradient('#ffd700')}">
                 ${goldsMosaic}
                 <span class="weapon-card-name">Golds</span>
                 <span class="weapon-card-count">${goldCount} ${goldCount === 1 ? 'gold' : 'golds'}</span>
@@ -667,11 +671,14 @@ export function renderExplorePage(weapon = null) {
                     ? sections.map(({ section, items }) => `
                         <section>
                             <h2 class="weapon-category-title">${section}</h2>
-                            <div class="weapon-grid">${items.map(item => `
-                                <button class="weapon-card" ${item.kind === 'weapon' ? `data-weapon="${item.name}"` : `data-crate="${item.name}"`}>
-                                    ${item.image ? `<img class="weapon-card-img" loading="lazy" src="${item.image}" alt="${item.name}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
-                                    <span class="weapon-card-name">${item.name}</span>
-                                </button>`).join('')}</div>
+                            <div class="weapon-grid">${items.map(item => {
+                                const name = escapeHtml(item.name);
+                                return `
+                                <button class="weapon-card" ${item.kind === 'weapon' ? `data-weapon="${name}"` : `data-crate="${name}"`}>
+                                    ${item.image ? `<img class="weapon-card-img" loading="lazy" src="${escapeHtml(item.image)}" alt="${name}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
+                                    <span class="weapon-card-name">${name}</span>
+                                </button>`;
+                            }).join('')}</div>
                         </section>`).join('')
                     : '<p class="explore-empty">No matches found.</p>';
             });
