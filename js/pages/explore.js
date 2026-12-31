@@ -8,6 +8,7 @@ import { getPrices, getItemPrice } from '../api/prices.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml } from '../utils/escape.js';
 import { attachBackButton } from '../components/back-button.js';
+import { renderNotFound } from './not-found.js';
 
 function darken(hex, factor) {
     const r = parseInt(hex.slice(1, 3), 16);
@@ -478,7 +479,8 @@ export function renderExplorePage(weapon = null) {
     //a collectible route looks like "collectible/agents"
     const isCollectible = weapon && weapon.startsWith('collectible/');
     const collectibleSlug = isCollectible ? weapon.slice('collectible/'.length) : null;
-    const collectibleLabel = isCollectible ? COLLECTIBLE_TYPES[collectibleSlug]?.label : null;
+    if (isCollectible && !Object.hasOwn(COLLECTIBLE_TYPES, collectibleSlug)) return renderNotFound();
+    const collectibleLabel = isCollectible ? COLLECTIBLE_TYPES[collectibleSlug].label : null;
     const title = escapeHtml(isCollectible ? collectibleLabel : isCrate ? crateName : weapon); //comes straight from the URL
 
     app.innerHTML = `
@@ -581,7 +583,6 @@ export function renderExplorePage(weapon = null) {
         });
     } else if (isCollectible) {
         const type = COLLECTIBLE_TYPES[collectibleSlug];
-        if (!type) return;
         return type.fetch().then(async items => {
             const grid = document.getElementById('skinGrid');
             if (!grid) return;

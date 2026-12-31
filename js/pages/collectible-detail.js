@@ -163,7 +163,7 @@ export function renderCollectibleDetail(param) {
     `;
     attachBackButton(document.querySelector('.skin-detail-page'));
 
-    const type = COLLECTIBLE_TYPES[slug];
+    const type = Object.hasOwn(COLLECTIBLE_TYPES, slug) ? COLLECTIBLE_TYPES[slug] : null;
     if (!type) {
         document.querySelector('.skin-detail-page').innerHTML = `
             <button class="explore-back">← Back</button>
