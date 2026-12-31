@@ -1,4 +1,4 @@
-//The card every grid uses: one main price, StatTrak underneath, and nothing at all for a price that doesn't exist.
+//The card every grid uses: one main price, StatTrak underneath. A missing price is left out, unless both are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openFakePage } from './fake-page.js';
@@ -22,7 +22,7 @@ async function pricesOn(dataset) {
     const slots = { '.skin-card-price': { innerHTML: '…' }, '.skin-card-price-stattrak': { innerHTML: '' } };
     fillPrices({ querySelectorAll: () => [{ dataset, querySelector: name => slots[name] }] });
     await page.takeHtml();
-    return Object.values(slots).map(slot => slot.innerHTML.replace(/<[^>]*>/g, '').replace(/US\$/, '$'));
+    return Object.values(slots).map(slot => slot.innerHTML.replace(/<[^>]*>/g, ''));
 }
 
 test('the main price is the lowest normal one, with StatTrak underneath', async () => {
@@ -32,9 +32,13 @@ test('the main price is the lowest normal one, with StatTrak underneath', async 
 test('a price that does not exist is left out', async () => {
     assert.deepEqual(await pricesOn({ def: '7', paint: '2' }), ['From $12.00', '']);
     assert.deepEqual(await pricesOn({ def: '7', paint: '3' }), ['', 'StatTrak™ $30.00']);
-    assert.deepEqual(await pricesOn({ def: '7', paint: '4' }), ['', '']);
     assert.deepEqual(await pricesOn({ id: '5' }), ['From $3.40', '']);
-    assert.deepEqual(await pricesOn({ id: '6' }), ['', '']);
+});
+
+test('a card with no price at all says so', async () => {
+    assert.deepEqual(await pricesOn({ def: '7', paint: '4' }), ['No price yet', '']);
+    assert.deepEqual(await pricesOn({ id: '6' }), ['No price yet', '']);
+    assert.match(itemCard({ data: { 'sticker-id': 1 }, name: 'x', hasPrice: false }), /No price yet/);
 });
 
 test('no card says a price is unavailable, or offers a Souvenir price', () => {

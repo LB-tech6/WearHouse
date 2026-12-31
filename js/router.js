@@ -53,7 +53,7 @@ function navigate() {
         render = renderNotFound; //decodeURIComponent throws on a broken link like "#/skin/%"
     }
     const result = render(param);
-    updateActiveNav(route);
+    updateActiveNav(render === renderHome ? 'home' : route); //the home page's address has no name in it
 
     const skipRestore = forceTop;
     forceTop = false; //reset immediately so it only applies to this one navigation

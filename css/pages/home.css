@@ -89,6 +89,7 @@
 }
 
 .hero-line {
+    margin-top: -8px; /* belongs to the title above it */
     font-size: 0.95rem;
     line-height: 1.5;
     text-align: center;

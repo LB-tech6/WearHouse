@@ -6,6 +6,7 @@ import { rarityStyle } from '../utils/rarity.js';
 
 //what a price slot shows until fillPrices() puts the real number in
 const PRICE_LOADING = '<span class="price-loading">…</span>';
+const NO_PRICE = '<span class="skin-card-price-label">No price yet</span>';
 export const PRICE_SLOT = `<p class="skin-card-price">${PRICE_LOADING}</p>`;
 
 //  data      - the data-* attributes that say which item this is, for the link and the price lookup
@@ -26,7 +27,7 @@ export function itemCard({ data, name, label, image, rarity, minFloat, maxFloat,
             <span class="wear-bar-marker" style="left: ${Number(maxFloat) * 100}%"></span>
         </div>` : ''}
         <div class="skin-card-prices">
-            ${hasPrice ? PRICE_SLOT : ''}
+            ${hasPrice ? PRICE_SLOT : `<p class="skin-card-price">${NO_PRICE}</p>`}
             ${data.def != null ? '<p class="skin-card-price-stattrak"></p>' : ''}
         </div>
     </div>`;
@@ -49,7 +50,7 @@ function lowest(grid, variant) {
     return prices.length ? Math.min(...prices) : null;
 }
 
-//A price that doesn't exist leaves its slot empty
+//A price that doesn't exist leaves its slot empty. A card with no price at all says so instead, in fillPrices()
 function showPrice(slot, label, price) {
     if (slot) slot.innerHTML = price == null ? '' : `<span class="skin-card-price-label">${label}</span> ${priceSpan(price)}`;
 }
@@ -64,13 +65,18 @@ export function fillPrices(root) {
         try {
             if (def != null) {
                 const grid = await getPrices(Number(def), Number(paint));
-                showPrice(slot, 'From', lowest(grid, 'normal'));
-                showPrice(stattrakSlot, 'StatTrak™', lowest(grid, 'stattrak'));
+                const normal = lowest(grid, 'normal');
+                const stattrak = lowest(grid, 'stattrak');
+                showPrice(slot, 'From', normal);
+                showPrice(stattrakSlot, 'StatTrak™', stattrak);
+                if (normal == null && stattrak == null) slot.innerHTML = NO_PRICE;
             } else if ((stickerId ?? id) != null) {
-                showPrice(slot, 'From', await getItemPrice(stickerId ?? id));
+                const price = await getItemPrice(stickerId ?? id);
+                showPrice(slot, 'From', price);
+                if (price == null) slot.innerHTML = NO_PRICE;
             }
         } catch {
-            showPrice(slot, 'From', null); //no prices at all is better than dots that never go away
+            if (slot) slot.innerHTML = '<span class="skin-card-price-label">Price didn\'t load</span>';
         }
     });
 }

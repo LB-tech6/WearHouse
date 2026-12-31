@@ -61,7 +61,7 @@ export async function renderHome() {
         </main>`;
     initSearch();
 
-    //the line under the search is already there without the number, so nothing moves or breaks if this fails
+    //the line under the title is already there without the number, so nothing moves or breaks if this fails
     getMarkets().then(markets => {
         const count = document.getElementById('marketCount');
         if (count) count.textContent = `${Object.keys(markets).length} `;

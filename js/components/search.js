@@ -43,6 +43,7 @@ export function renderSearchSection() {
     return `
         <div class="hero">
             <h1 class="hero-title">Search for any CS2 skin</h1>
+            <p class="hero-line">Compare prices from <span id="marketCount"></span>marketplaces in one place, and check the odds before you trade up.</p>
             <div class="search-bar-wrap">
                 <div class="search-wrap">
                     <svg class="search-icon" viewBox="0 0 24 24" fill="none">
@@ -55,7 +56,6 @@ export function renderSearchSection() {
                 </div>
                 <div class="search-results" id="searchResults"></div>
             </div>
-            <p class="hero-line">Compare prices from <span id="marketCount"></span>marketplaces in one place, and check the odds before you trade up.</p>
             <div class="weapon-cats">
                 <button class="cat-btn cat-btn--all">All</button>
                 ${['cases','collections','pistols','smgs','rifles','heavy','knives','gloves'].map(id => `
