@@ -184,4 +184,15 @@ app.get('/api/item-prices/:id', async (req, res) => {
     }
 });
 
+//Anything that goes wrong and isn't handled above ends up here. Express's own error page includes the full stack
+//trace with file paths, so this keeps the details in the server's log and sends a short message instead.
+//Has to stay last, and needs all four arguments or Express won't treat it as an error handler.
+app.use((err, req, res, next) => {
+    console.error(`${req.method} ${req.path} failed:`, err);
+    if (res.headersSent) return next(err); //too late for a message, so let Express close the connection
+
+    const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+    res.status(status).json({ error: status === 500 ? 'Something went wrong, please try again later' : 'Bad request' });
+});
+
 app.listen(PORT, () => console.log(`Price server listening on http://localhost:${PORT}`));
