@@ -41,7 +41,7 @@ export async function getPrices(defIndex, paintIndex) {
 //Not cached in bulk - it's one small request per detail page view.
 export async function getSkinMarkets(defIndex, paintIndex) {
     const res = await fetch(`/api/prices/${defIndex}-${paintIndex}`);
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error('Failed to load skin prices');
     const grid = await res.json();
     return Object.keys(grid).length ? grid : null;
 }
@@ -56,7 +56,7 @@ export async function getItemPrice(id) {
 //Full breakdown for one non-skin item: { csfloat: { price, link }, ... }
 export async function getItemMarkets(id) {
     const res = await fetch(`/api/item-prices/${encodeURIComponent(id)}`);
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error('Failed to load item prices');
     const markets = await res.json();
     return Object.keys(markets).length ? markets : null;
 }

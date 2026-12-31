@@ -1,92 +1,9 @@
 import { getStickers } from '../api/collectibles.js';
-import { getItemMarkets } from '../api/prices.js';
-import { getMarkets } from '../api/markets.js';
-import { formatSupply, formatDate } from '../utils/format.js';
-import { priceSpan } from '../utils/currency.js';
+import { ITEM_PRICES, detailStats, fillItemPrices, foundIn } from '../components/item-details.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
 import { rarityStyle } from '../utils/rarity.js';
 import { attachBackButton } from '../components/back-button.js';
 
-const PRICE_UNAVAILABLE = 'Price unavailable. (Not found in cache)';
-//shown in the price slots until fillItemPrices() swaps the real markets in
-const PRICE_LOADING = '<span class="price-loading">…</span>';
-
-//cheapest market found for the sticker - no wear tiers/variants here, just one price per market.
-//each market's value is {price, link}
-function lowestPrice(prices) {
-    if (!prices) return PRICE_UNAVAILABLE;
-    const values = Object.values(prices);
-    if (!values.length) return PRICE_UNAVAILABLE;
-    return `From ${priceSpan(Math.min(...values.map(v => v.price)))}`;
-}
-
-//total supply is only ever populated for weapon skins, release date is populated much more broadly -
-//each renders only when actually present
-function renderDetailStats(item) {
-    const stats = [
-        item.totalSupply != null ? { label: 'Total Supply', value: formatSupply(item.totalSupply) } : null,
-        item.releaseDate ? { label: 'Release Date', value: formatDate(item.releaseDate) } : null,
-    ].filter(Boolean);
-    if (!stats.length) return '';
-
-    return `
-    <div class="detail-stats">
-        ${stats.map(s => `
-        <div class="detail-stat-item">
-            <span class="detail-stat-label">${s.label}</span>
-            <span class="detail-stat-value">${escapeHtml(s.value)}</span>
-        </div>`).join('')}
-    </div>`;
-}
-
-function renderCrates(item) {
-    if (!item.crates?.length) return '';
-    return `
-    <div class="detail-crates">
-        <span class="detail-stat-label">Found In</span>
-        <div class="detail-crates-row">
-            ${item.crates.map(crate => `
-            <span class="detail-crate-chip">
-                ${crate.image ? `<img src="${escapeHtml(crate.image)}" alt="${escapeHtml(crate.name)}">` : ''}
-                ${escapeHtml(crate.name)}
-            </span>`).join('')}
-        </div>
-    </div>`;
-}
-
-//one pill per market that actually has a price for this item - logo + price, cheapest first.
-//each pill links straight to that market's listing when CS2Cap gave us one (not every provider has a link)
-function renderMarketListings(prices, markets) {
-    if (!prices) return '';
-    const entries = Object.entries(prices).sort((a, b) => a[1].price - b[1].price);
-    if (!entries.length) return '';
-
-    return `
-    <div class="market-listings">
-        ${entries.map(([key, data]) => {
-            const logo = markets[key]?.logo;
-            const inner = `${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(key)}">` : ''}${priceSpan(data.price)}`;
-            return data.link
-                ? `<a class="market-pill" href="${escapeHtml(data.link)}" target="_blank" rel="noopener">${inner}</a>`
-                : `<span class="market-pill">${inner}</span>`;
-        }).join('')}
-    </div>`;
-}
-
-
-//Fetches this item's per-market prices after the page is on screen and swaps them into their
-//placeholders. The bulk /api/item-prices only carries the cheapest number, so the full
-//breakdown is a separate request made only when a detail page is actually opened.
-async function fillItemPrices(id) {
-    const [prices, markets] = await Promise.all([getItemMarkets(id), getMarkets()]);
-
-    const listings = document.getElementById('itemMarketListings');
-    const lowest = document.getElementById('itemLowestPrice');
-    if (!listings || !lowest) return; //navigated away while the request was in flight
-
-    listings.innerHTML = renderMarketListings(prices, markets);
-    lowest.innerHTML = lowestPrice(prices);
-}
 //renders the page for one specific sticker, routed to as "#/sticker/<id>" - id is stickers.json's own CS2Cap
 //item id; explore.js resolves capsule-contents clicks to this same id via a name lookup before navigating here
 export function renderStickerDetail(param) {
@@ -124,15 +41,16 @@ export function renderStickerDetail(param) {
                         <span class="skin-rarity">${escapeHtml(s.rarity.name)}</span>
                         ${s.image ? `<img class="skin-detail-img" src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}">` : '<div class="skin-img-placeholder"></div>'}
                     </div>
-                    <div id="itemMarketListings">${PRICE_LOADING}</div>
                 </div>
                 <div class="skin-detail-info">
                     <h1 class="skin-detail-name">${escapeHtml(s.name)}</h1>
-                    ${s.description ? `<p class="skin-detail-desc">${descriptionHtml(s.description)}</p>` : ''}
-                    ${renderDetailStats(s)}
-                    <p class="skin-detail-desc" id="itemLowestPrice">${PRICE_LOADING}</p>
+                    ${ITEM_PRICES}
                     <a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>
-                    ${renderCrates(s)}
+                </div>
+                <div class="skin-detail-about">
+                    ${s.description ? `<p class="skin-detail-desc">${descriptionHtml(s.description)}</p>` : ''}
+                    ${detailStats(s)}
+                    ${foundIn(s)}
                 </div>
             </div>
         `;

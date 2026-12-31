@@ -432,33 +432,6 @@
     color: inherit;
 }
 
-/* ── StatTrak and Souvenir tags (skin page) ── */
-
-.skin-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
-}
-
-.skin-badge {
-    padding: 4px 10px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--fill);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-sec);
-}
-
-.skin-badge--stattrak {
-    color: var(--stattrak);
-}
-
-.skin-badge--souvenir {
-    color: var(--souvenir);
-}
-
 .csfloat-link {
     width: 100%;
     margin-top: 10px;

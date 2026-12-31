@@ -1,9 +1,6 @@
 import { getAgents, getCharms, getPatches, getMusicKits, getGraffiti, getPins } from '../api/collectibles.js';
 import { getHighlights } from '../api/highlights.js';
-import { getItemMarkets } from '../api/prices.js';
-import { getMarkets } from '../api/markets.js';
-import { formatSupply, formatDate } from '../utils/format.js';
-import { priceSpan } from '../utils/currency.js';
+import { ITEM_PRICES, detailStats, fillItemPrices, foundIn } from '../components/item-details.js';
 import { escapeHtml, descriptionHtml } from '../utils/escape.js';
 import { rarityStyle } from '../utils/rarity.js';
 import { attachBackButton } from '../components/back-button.js';
@@ -11,39 +8,6 @@ import { attachBackButton } from '../components/back-button.js';
 //"de_mirage" -> "Mirage" - strips the mode prefix maps are stored with, for display only
 function formatMapName(map) {
     return map.replace(/^[a-z]+_/, '').replace(/^./, c => c.toUpperCase());
-}
-
-
-function renderDetailStats(item) {
-    const stats = [
-        item.totalSupply != null ? { label: 'Total Supply', value: formatSupply(item.totalSupply) } : null,
-        item.releaseDate ? { label: 'Release Date', value: formatDate(item.releaseDate) } : null,
-    ].filter(Boolean);
-    if (!stats.length) return '';
-
-    return `
-    <div class="detail-stats">
-        ${stats.map(s => `
-        <div class="detail-stat-item">
-            <span class="detail-stat-label">${s.label}</span>
-            <span class="detail-stat-value">${escapeHtml(s.value)}</span>
-        </div>`).join('')}
-    </div>`;
-}
-
-function renderCrates(item) {
-    if (!item.crates?.length) return '';
-    return `
-    <div class="detail-crates">
-        <span class="detail-stat-label">Found In</span>
-        <div class="detail-crates-row">
-            ${item.crates.map(crate => `
-            <span class="detail-crate-chip">
-                ${crate.image ? `<img src="${escapeHtml(crate.image)}" alt="${escapeHtml(crate.name)}">` : ''}
-                ${escapeHtml(crate.name)}
-            </span>`).join('')}
-        </div>
-    </div>`;
 }
 
 function renderHighlightVideo(item) {
@@ -83,38 +47,6 @@ function renderHighlightMeta(item) {
     `;
 }
 
-const PRICE_UNAVAILABLE = 'Price unavailable. (Not found in cache)';
-//shown in the price slots until fillItemPrices() swaps the real markets in
-const PRICE_LOADING = '<span class="price-loading">…</span>';
-
-//cheapest market found for the item - no wear tiers/variants for these types, just one price per market.
-//each market's value is {price, link}
-function lowestPrice(prices) {
-    if (!prices) return PRICE_UNAVAILABLE;
-    const values = Object.values(prices);
-    if (!values.length) return PRICE_UNAVAILABLE;
-    return `From ${priceSpan(Math.min(...values.map(v => v.price)))}`;
-}
-
-//one pill per market that actually has a price for this item - logo + price, cheapest first.
-//each pill links straight to that market's listing when CS2Cap gave us one (not every provider has a link)
-function renderMarketListings(prices, markets) {
-    if (!prices) return '';
-    const entries = Object.entries(prices).sort((a, b) => a[1].price - b[1].price);
-    if (!entries.length) return '';
-
-    return `
-    <div class="market-listings">
-        ${entries.map(([key, data]) => {
-            const logo = markets[key]?.logo;
-            const inner = `${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(key)}">` : ''}${priceSpan(data.price)}`;
-            return data.link
-                ? `<a class="market-pill" href="${escapeHtml(data.link)}" target="_blank" rel="noopener">${inner}</a>`
-                : `<span class="market-pill">${inner}</span>`;
-        }).join('')}
-    </div>`;
-}
-
 //kept in sync by hand with explore.js's COLLECTIBLE_TYPES - same slugs, fetches, and csfloat query params
 const COLLECTIBLE_TYPES = {
     agents: { fetch: getAgents, csfloatParam: 'def_index' },
@@ -126,20 +58,6 @@ const COLLECTIBLE_TYPES = {
     highlights: { fetch: getHighlights, csfloatParam: null },
 };
 
-
-//Fetches this item's per-market prices after the page is on screen and swaps them into their
-//placeholders. The bulk /api/item-prices only carries the cheapest number, so the full
-//breakdown is a separate request made only when a detail page is actually opened.
-async function fillItemPrices(id) {
-    const [prices, markets] = await Promise.all([getItemMarkets(id), getMarkets()]);
-
-    const listings = document.getElementById('itemMarketListings');
-    const lowest = document.getElementById('itemLowestPrice');
-    if (!listings || !lowest) return; //navigated away while the request was in flight
-
-    listings.innerHTML = renderMarketListings(prices, markets);
-    lowest.innerHTML = lowestPrice(prices);
-}
 //renders the page for one specific collectible item, routed to as "#/collectible/<slug>/<id>"
 export function renderCollectibleDetail(param) {
     const [slug, id] = (param || '').split('/');
@@ -177,6 +95,8 @@ export function renderCollectibleDetail(param) {
 
         const csfloatLink = type.csfloatParam ? `https://csfloat.com/search?type=buy_now&${type.csfloatParam}=${item.defIndex ?? item.def_index}` : null;
 
+        const isHighlight = slug === 'highlights'; //moments from matches, which nobody sets a price for
+
         container.innerHTML = `
             <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
@@ -185,25 +105,25 @@ export function renderCollectibleDetail(param) {
                         ${item.rarity ? `<span class="skin-rarity">${escapeHtml(item.rarity.name)}</span>` : ''}
                         ${item.image ? `<img class="skin-detail-img" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : '<div class="skin-img-placeholder"></div>'}
                     </div>
-                    <div id="itemMarketListings">${PRICE_LOADING}</div>
                 </div>
                 <div class="skin-detail-info">
                     <h1 class="skin-detail-name">${escapeHtml(slug === 'agents' ? item.marketHashName : item.name)}</h1>
-                    ${item.description ? `<p class="skin-detail-desc">${descriptionHtml(item.description)}</p>` : ''}
-                    ${slug === 'highlights' ? renderHighlightMeta(item) : ''}
-                    ${renderDetailStats(item)}
-                    <p class="skin-detail-desc" id="itemLowestPrice">${PRICE_LOADING}</p>
+                    ${isHighlight ? renderHighlightMeta(item) : ITEM_PRICES}
                     ${csfloatLink ? `<a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
-                    ${renderCrates(item)}
+                </div>
+                <div class="skin-detail-about">
+                    ${item.description ? `<p class="skin-detail-desc">${descriptionHtml(item.description)}</p>` : ''}
+                    ${detailStats(item)}
+                    ${foundIn(item)}
                 </div>
             </div>
-            ${slug === 'highlights' ? renderHighlightVideo(item) : ''}
+            ${isHighlight ? renderHighlightVideo(item) : ''}
         `;
         //volume has no HTML attribute equivalent - has to be set on the element itself once it exists
         const video = container.querySelector('video');
         if (video) video.volume = 0.1;
 
-        fillItemPrices(id);
+        if (!isHighlight) fillItemPrices(id);
     }).catch(() => {
         const container = document.querySelector('.skin-detail-page');
         if (container) container.innerHTML = `

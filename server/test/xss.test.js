@@ -38,7 +38,7 @@ const catalog = {
     'data/skins.json': [poison(firstRecord('skins.json')), tradeable],
     'data/weapons.json': Object.fromEntries(['knives', 'gloves', 'pistols', 'smgs', 'rifles', 'heavy']
         .map(category => [category, [{ name: `AK-47${ATTACK}`, image: image + ATTACK }]])),
-    'data/cs2capmarkets.json': { any: poison({ key: 'csfloat', logo: image }) },
+    'data/cs2capmarkets.json': { [`CSFloat${ATTACK}`]: { key: 'csfloat', logo: image + ATTACK } },
     '/data/crates.json': [poison(firstRecord('crates.json'))],
     'crates.json': poison([
         { ...crate('Case', 'Case'), contains_rare: [knife] },
@@ -55,10 +55,10 @@ for (const type of ['agents', 'charms', 'patches', 'music-kits', 'graffiti', 'st
 }
 catalog['data/collectibles.json'] = [poison(firstRecord('collectibles.json', c => c.type === 'Pin'))];
 
-const markets = poison({ price: 1, link: 'https://cs2c.app/r/csfloat/1' });
+const market = poison({ price: 1, link: 'https://cs2c.app/r/csfloat/1' });
 const page = openFakePage(url => {
-    if (url.startsWith('/api/prices/')) return { FT: { normal: { [`csfloat${ATTACK}`]: markets } } };
-    if (url.startsWith('/api/item-prices/')) return { [`csfloat${ATTACK}`]: markets };
+    if (url.startsWith('/api/prices/')) return { FT: { normal: { csfloat: market, [`unknown${ATTACK}`]: market } } };
+    if (url.startsWith('/api/item-prices/')) return { csfloat: market, [`unknown${ATTACK}`]: market };
     return catalog[url] ?? catalog[url.split('/').pop()];
 });
 
@@ -126,6 +126,14 @@ for (const [name, render] of Object.entries(PAGES)) {
         assertHarmless(await page.takeHtml());
     });
 }
+
+test('hostile marketplace names, logos and links are shown as text', async () => {
+    await renderSkinDetail(`${tradeable.defIndex}-${tradeable.paintIndex}`);
+    const html = await page.takeHtml();
+    for (const name of ['CSFloat', 'unknown']) assert.match(html, new RegExp(`market-name">${name}&quot;&#39;&gt;&lt;img src=x`));
+    assert.match(html, /class="market-row" href="[^"]*&lt;img src=x/);
+    assertHarmless(html);
+});
 
 test('hostile catalog data is shown as text: a skin added to the trade-up', async () => {
     await renderTradeup();

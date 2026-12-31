@@ -11,8 +11,9 @@ export const PRICE_SLOT = `<p class="skin-card-price">${PRICE_LOADING}</p>`;
 
 //  data      - the data-* attributes that say which item this is, for the link and the price lookup
 //  label     - the small line above the name, e.g. the weapon
-//  hasPrice  - false for the few items that can never be looked up
-export function itemCard({ data, name, label, image, rarity, minFloat, maxFloat, hasPrice = true }) {
+//  hasPrice  - false for the few items that can't be looked up
+//  noPrices  - true for things that nobody sells, which don't get a place for a price
+export function itemCard({ data, name, label, image, rarity, minFloat, maxFloat, hasPrice = true, noPrices = false }) {
     const attributes = Object.entries(data).map(([key, value]) => `data-${key}="${escapeHtml(value)}"`).join(' ');
     const fullName = escapeHtml(label ? `${label} | ${name}` : name);
     return `
@@ -26,10 +27,11 @@ export function itemCard({ data, name, label, image, rarity, minFloat, maxFloat,
             <span class="wear-bar-marker" style="left: ${Number(minFloat) * 100}%"></span>
             <span class="wear-bar-marker" style="left: ${Number(maxFloat) * 100}%"></span>
         </div>` : ''}
+        ${noPrices ? '' : `
         <div class="skin-card-prices">
             ${hasPrice ? PRICE_SLOT : `<p class="skin-card-price">${NO_PRICE}</p>`}
             ${data.def != null ? '<p class="skin-card-price-stattrak"></p>' : ''}
-        </div>
+        </div>`}
     </div>`;
 }
 
@@ -61,6 +63,7 @@ export function fillPrices(root) {
     root?.querySelectorAll('.skin-card, .case-hero-card').forEach(async card => {
         const { def, paint, stickerId, id } = card.dataset;
         const slot = card.querySelector('.skin-card-price');
+        if (!slot) return;
         const stattrakSlot = card.querySelector('.skin-card-price-stattrak');
         try {
             if (def != null) {
@@ -76,7 +79,7 @@ export function fillPrices(root) {
                 if (price == null) slot.innerHTML = NO_PRICE;
             }
         } catch {
-            if (slot) slot.innerHTML = '<span class="skin-card-price-label">Price didn\'t load</span>';
+            slot.innerHTML = '<span class="skin-card-price-label">Price didn\'t load</span>';
         }
     });
 }

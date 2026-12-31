@@ -262,6 +262,7 @@ function renderCollectibleItems(items, label) {
         name: slug === 'agents' ? item.marketHashName : item.name,
         image: item.image,
         rarity: item.rarity,
+        noPrices: slug === 'highlights', //moments from matches, which nobody sets a price for
     })).join('');
 }
 
