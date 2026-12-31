@@ -53,6 +53,14 @@ export async function getItemPrice(id) {
     return entry ? entry.data : null;
 }
 
+let _priceDate = null;
+
+//when the newest price was added, as an ISO date, or null if there are no prices yet
+export async function getPriceDate() {
+    if (!_priceDate) _priceDate = loadCache('/api/price-date', 'Failed to load the price date').catch(err => { _priceDate = null; throw err; });
+    return (await _priceDate).newest;
+}
+
 //Full breakdown for one non-skin item: { csfloat: { price, link }, ... }
 export async function getItemMarkets(id) {
     const res = await fetch(`/api/item-prices/${encodeURIComponent(id)}`);

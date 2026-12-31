@@ -13,7 +13,7 @@
     animation: fadeIn 0.2s ease;
 }
 
-.tradeup-title,
+.tradeup-head,
 .tradeup-outcomes {
     flex-shrink: 0; /* keep their natural height - only .tradeup-columns below should shrink/scroll */
 }
@@ -27,6 +27,9 @@
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
+}
+
+.tradeup-head {
     margin-bottom: 24px;
 }
 
@@ -924,8 +927,8 @@
 }
 
 @media (max-width: 640px) {
-    .tradeup-title {
-        margin-bottom: 8px;
+    .tradeup-head {
+        margin-bottom: 12px;
     }
 
     .tradeup-outcomes {

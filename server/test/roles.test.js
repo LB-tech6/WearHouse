@@ -35,11 +35,11 @@ databaseTest('each login has exactly the permissions it needs', async (t, db) =>
         SELECT role, relname, string_agg(privilege, ' ' ORDER BY privilege) AS can
         FROM pg_class, unnest($1::text[]) AS role,
              unnest('{SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN}'::text[]) AS privilege
-        WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'm') AND has_table_privilege(role, oid, privilege)
+        WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'm', 'v') AND has_table_privilege(role, oid, privilege)
         GROUP BY role, relname`, [ROLES]);
     const views = can => Object.fromEntries(['current_skin_markets', 'current_skin_cheapest', 'current_item_markets', 'current_item_cheapest'].map(view => [view, can]));
     const actual = role => Object.fromEntries(rows.filter(row => row.role === role).map(row => [row.relname, row.can]));
-    assert.deepEqual(actual('wearhouse_web'), { ...views('SELECT'), users: 'INSERT SELECT UPDATE', session: 'DELETE INSERT SELECT UPDATE' });
+    assert.deepEqual(actual('wearhouse_web'), { ...views('SELECT'), newest_price_date: 'SELECT', users: 'INSERT SELECT UPDATE', session: 'DELETE INSERT SELECT UPDATE' });
     assert.deepEqual(actual('wearhouse_sync'), { ...views('MAINTAIN'), price_history: 'INSERT', item_price_history: 'INSERT' });
 
     const { rows: roles } = await db.query('SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls AS admin FROM pg_roles WHERE rolname = ANY($1)', [ROLES]);
@@ -59,7 +59,7 @@ databaseTest('the whole site works with the website login', async (t, db) => {
         DATABASE_URL: asWebsite.href, BASE_URL: 'http://localhost:3001',
         STEAM_API_KEY: 'made-up', SESSION_SECRET: 'made-up', NODE_OPTIONS: `--import=${FAKE_STEAM}`,
     });
-    for (const path of ['/api/prices', '/api/prices/7-282', '/api/item-prices', '/api/item-prices/469']) {
+    for (const path of ['/api/prices', '/api/prices/7-282', '/api/item-prices', '/api/item-prices/469', '/api/price-date']) {
         assert.equal((await server.get(path)).status, 200, server.log());
     }
     //twice, because the first time adds the user and the second updates them

@@ -193,6 +193,17 @@ app.get('/api/item-prices/:id', async (req, res) => {
     }
 });
 
+//When the newest price was added, or null if there are no prices yet
+app.get('/api/price-date', async (req, res) => {
+    try {
+        const { rows: [{ newest }] } = await pool.query('SELECT newest FROM newest_price_date');
+        sendPrices(res, { newest });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to load the price date' });
+    }
+});
+
 //Anything that goes wrong and isn't handled above ends up here. Express's own error page includes the full stack
 //trace with file paths, so this keeps the details in the server's log and sends a short message instead.
 //Has to stay last, and needs all four arguments or Express won't treat it as an error handler.

@@ -609,8 +609,37 @@
 }
 
 @media (max-width: 640px) {
+    /* title, search and the case each get the whole width */
+    .explore-title-row,
     .explore-tools {
         flex-basis: 100%;
+    }
+
+    .explore-hero-row {
+        gap: 14px;
+    }
+
+    .case-hero {
+        order: 1;
+        width: 100%;
+    }
+
+    /* picture on the left, price and link on the right */
+    .case-hero-card {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        align-content: center;
+        column-gap: 16px;
+    }
+
+    .case-hero-img {
+        grid-row: 1 / span 2;
+        height: 84px;
+        margin: 0;
+    }
+
+    .case-hero-img:only-child {
+        grid-column: 1 / -1;
     }
 
     .grid-search-wrap {

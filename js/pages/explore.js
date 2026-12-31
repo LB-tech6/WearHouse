@@ -7,6 +7,7 @@ import { getHighlights } from '../api/highlights.js';
 import { escapeHtml } from '../utils/escape.js';
 import { rarityStyle } from '../utils/rarity.js';
 import { PRICE_SLOT, attachSkinCardNav, fillPrices, itemCard, skinCard } from '../components/skin-card.js';
+import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { attachBackButton } from '../components/back-button.js';
 import { renderNotFound } from './not-found.js';
 
@@ -306,6 +307,8 @@ export function renderExplorePage(weapon = null) {
     const collectibleLabel = isCollectible ? COLLECTIBLE_TYPES[collectibleSlug].label : null;
     const title = escapeHtml(isCollectible ? collectibleLabel : isCrate ? crateName : weapon); //comes straight from the URL
 
+    const hasPrices = weapon && collectibleSlug !== 'highlights';
+
     app.innerHTML = `
         <div class="explore-layout ${weapon ? '' : 'explore-layout--categories'}">
             ${!weapon ? renderCategorySidebar() : ''}
@@ -315,7 +318,10 @@ export function renderExplorePage(weapon = null) {
                     <div class="explore-hero-row">
                         ${isCrate && !isGolds ? `<div class="case-hero" id="caseHero"></div>` : ''}
                         <div class="explore-title-row">
-                            <h1 class="explore-title">${weapon ? `${isCollectible ? title : isGolds ? `${title} Golds` : isCrate ? title : `${title} Skins`}` : 'Explore Skins'}</h1>
+                            <div>
+                                <h1 class="explore-title">${weapon ? `${isCollectible ? title : isGolds ? `${title} Golds` : isCrate ? title : `${title} Skins`}` : 'Explore Skins'}</h1>
+                                ${hasPrices ? PRICE_DATE : ''}
+                            </div>
                             ${weapon ? `
                             <div class="explore-tools">
                                 <div class="sideBarSearch-wrap grid-search-wrap">
@@ -337,6 +343,7 @@ export function renderExplorePage(weapon = null) {
         </div>
     `;
 
+    if (hasPrices) showPriceDate();
     attachBackButton(document.querySelector('.explore-layout'), () => {
         window.location.hash = isGolds ? '#/explore/crate/' + encodeURIComponent(crateName) : '#/explore';
     });

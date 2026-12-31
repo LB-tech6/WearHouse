@@ -1,7 +1,8 @@
 import { getSkinMarkets } from '../api/prices.js';
 import { getSkinByIndex } from '../api/skins.js';
 import { getMarkets } from '../api/markets.js';
-import { NO_PRICES, PRICES_FAILED, PRICE_LOADING, detailStats, foundIn } from '../components/item-details.js';
+import { NO_PRICES, PRICES_FAILED, detailStats, foundIn, pricePanel } from '../components/item-details.js';
+import { showPriceDate } from '../components/price-date.js';
 import { showMarketList } from '../components/market-list.js';
 import { NO_WEAR, WEAR_TIERS, wearTiersFor } from '../utils/wear-tiers.js';
 import { priceSpan } from '../utils/currency.js';
@@ -70,6 +71,7 @@ export function showSkinPrices(panel, skin, grid, markets, variant = 'normal', w
 //Fetches this one skin's per-market prices after the page is already on screen. The bulk /api/prices only carries
 //the cheapest number per wear, so the full list is a separate request made only when a skin's page opens.
 async function fillSkinPrices(skin) {
+    showPriceDate();
     let grid, markets;
     try {
         [grid, markets] = await Promise.all([getSkinMarkets(skin.defIndex, skin.paintIndex), getMarkets()]);
@@ -129,10 +131,7 @@ export function renderSkinDetail(param) {
                         <span class="wear-bar-marker" style="left: ${s.maxFloat * 100}%"></span>
                     </div>` : ''}
 
-                    <section class="price-panel">
-                        <h2 class="price-panel-title">Prices</h2>
-                        <div id="skinPrices">${PRICE_LOADING}</div>
-                    </section>
+                    ${pricePanel('skinPrices')}
                     <a class="btn csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>
                 </div>
                 <div class="skin-detail-about">

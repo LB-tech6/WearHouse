@@ -1,6 +1,7 @@
 //The parts that every item's own page has: its numbers, where it comes from, and its prices if it has no wears.
 import { getItemMarkets } from '../api/prices.js';
 import { getMarkets } from '../api/markets.js';
+import { PRICE_DATE, showPriceDate } from './price-date.js';
 import { showMarketList } from './market-list.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { escapeHtml } from '../utils/escape.js';
@@ -44,15 +45,22 @@ export function foundIn(item) {
     </div>`;
 }
 
-export const ITEM_PRICES = `
+//the box every item's prices go in
+export const pricePanel = id => `
     <section class="price-panel">
-        <h2 class="price-panel-title">Prices</h2>
-        <div id="itemPrices">${PRICE_LOADING}</div>
+        <div class="price-panel-head">
+            <h2 class="price-panel-title">Prices</h2>
+            ${PRICE_DATE}
+        </div>
+        <div id="${id}">${PRICE_LOADING}</div>
     </section>`;
+
+export const ITEM_PRICES = pricePanel('itemPrices');
 
 //Fills in ITEM_PRICES for something without wears: a sticker, agent, charm and so on. The bulk /api/item-prices
 //only carries the cheapest number, so the full list is a separate request made only when the item's page opens.
 export async function fillItemPrices(id) {
+    showPriceDate();
     let prices, markets;
     try {
         [prices, markets] = await Promise.all([getItemMarkets(id), getMarkets()]);

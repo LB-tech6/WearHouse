@@ -3,6 +3,7 @@ import { getCollections } from '../api/collections.js';
 import { getCases } from '../api/crates.js';
 import { getPrices } from '../api/prices.js';
 import { priceSpan, applyPrice, toUsd } from '../utils/currency.js';
+import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { WEAR_TIERS, wearTiersFor } from '../utils/wear-tiers.js';
 import { escapeHtml } from '../utils/escape.js';
 import { rarityStyle } from '../utils/rarity.js';
@@ -659,7 +660,10 @@ function formatProbability(probability) {
 export function renderTradeup() {
     document.getElementById('app').innerHTML = ` 
         <div class="tradeup-layout">
-            <h1 class="tradeup-title">Select Skins for TradeUp</h1>
+            <div class="tradeup-head">
+                <h1 class="tradeup-title">Select Skins for TradeUp</h1>
+                ${PRICE_DATE}
+            </div>
             <div class="tradeup-columns">
                 <div class="tradeup-left">
                     <div class="tradeup-toolbar">
@@ -705,6 +709,7 @@ export function renderTradeup() {
     //price in once its getPrices() call resolves, so making the grid wait on the whole price table first
     //just delayed the cards appearing for no benefit
     getPrices();
+    showPriceDate();
 
     return Promise.all([getSkins(), getCollections(), getCases()]).then(([skins, collections, cases]) => {
         const tradeUpData = collections.filter(c => c.name !== 'Limited Edition Item').map(c => {

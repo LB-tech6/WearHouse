@@ -44,7 +44,7 @@ test('/auth has its own, lower limit that several sign-ins in a row stay under',
 test('prices can be cached, and are not sent again if they have not changed', { skip }, async t => {
     await setUpDatabase(t, { fakeData: true });
     const server = await startServer(t, { DATABASE_URL: databaseUrl });
-    for (const path of ['/api/prices', '/api/prices/7-282', '/api/item-prices', '/api/item-prices/469']) {
+    for (const path of ['/api/prices', '/api/prices/7-282', '/api/item-prices', '/api/item-prices/469', '/api/price-date']) {
         const response = await server.get(path);
         assert.equal(response.status, 200, path);
         assert.match(response.headers.get('cache-control') ?? '', /^public, max-age=[1-9]\d*$/, path);

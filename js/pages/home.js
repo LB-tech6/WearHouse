@@ -1,5 +1,6 @@
 import { renderSearchSection, initSearch } from '../components/search.js';
 import { attachSkinCardNav, fillPrices, skinCard } from '../components/skin-card.js';
+import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { getMarkets } from '../api/markets.js';
 import { getSkins } from '../api/skins.js';
 import { escapeHtml } from '../utils/escape.js';
@@ -51,7 +52,10 @@ export async function renderHome() {
         <main class="home">
             ${renderSearchSection()}
             <section class="home-section" id="featuredSkins">
-                <h2 class="home-section-title">Well-known skins</h2>
+                <div class="home-section-head">
+                    <h2 class="home-section-title">Well-known skins</h2>
+                    ${PRICE_DATE}
+                </div>
                 <div class="featured-grid"></div>
             </section>
             <section class="home-section" id="newestCollections">
@@ -60,6 +64,7 @@ export async function renderHome() {
             </section>
         </main>`;
     initSearch();
+    showPriceDate();
 
     //the line under the title is already there without the number, so nothing moves or breaks if this fails
     getMarkets().then(markets => {
