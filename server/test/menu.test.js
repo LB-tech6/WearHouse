@@ -8,6 +8,7 @@ const lit = new Set();
 const buttons = ['home', 'tradeup', 'explore'].map(route => ({
     dataset: { route },
     addEventListener() {},
+    setAttribute() {},
     classList: { toggle: (name, on) => (on ? lit.add(route) : lit.delete(route)) },
 }));
 document.querySelectorAll = selector => (selector.startsWith('.nav-btn') ? buttons : []);

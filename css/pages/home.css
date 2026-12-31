@@ -155,10 +155,6 @@
     caret-color: var(--accent);
 }
 
-.search-input::placeholder {
-    color: #4B3A6E;
-}
-
 /* ── Search Results Dropdown ── */
 
 .search-bar-wrap {
@@ -203,8 +199,8 @@
     padding: 7px 16px;
     color: var(--text-sec);
     font-size: 0.84rem;
-    font-weight: 400;
-    cursor: pointer;
+    text-decoration: none;
+    outline-offset: -2px;
     transition: color 0.15s ease, background 0.15s ease;
 }
 
@@ -247,6 +243,7 @@
     font-size: 0.82rem;
     font-weight: 500;
     padding: 6px 14px;
+    text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
     transition: color 0.18s ease, background 0.18s ease;
@@ -265,12 +262,14 @@
     position: relative;
 }
 
-.cat-item:hover .cat-btn {
+.cat-item:hover .cat-btn,
+.cat-item.open .cat-btn {
     color: var(--text);
     background: var(--accent-tint);
 }
 
-.cat-item:hover .cat-chevron {
+.cat-item:hover .cat-chevron,
+.cat-item.open .cat-chevron {
     transform: rotate(180deg);
 }
 
@@ -291,15 +290,26 @@
     padding-top: 8px;
     z-index: 150;
     opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    visibility: hidden;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
     min-width: 170px;
 }
 
-.cat-item:hover .cat-dropdown {
+.cat-item.open .cat-dropdown {
     opacity: 1;
-    pointer-events: all;
+    visibility: visible;
     transform: translateX(-50%) translateY(0);
+    transition-delay: 0s;
+}
+
+/* only with a mouse: a touch screen counts the last thing tapped as hovered, so a second tap couldn't close it */
+@media (hover: hover) {
+    .cat-item:hover .cat-dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+        transition-delay: 0s;
+    }
 }
 
 .cat-dropdown-inner {
@@ -318,14 +328,10 @@
     gap: 8px;
     width: 100%;
     padding: 7px 16px;
-    background: none;
-    border: none;
     color: var(--text-sec);
-    font-family: inherit;
     font-size: 0.84rem;
-    font-weight: 400;
-    text-align: left;
-    cursor: pointer;
+    text-decoration: none;
+    outline-offset: -2px;
     white-space: nowrap;
     transition: color 0.15s ease, background 0.15s ease, padding-left 0.15s ease;
 }
@@ -369,7 +375,8 @@
     }
 
     .cat-dropdown,
-    .cat-item:hover .cat-dropdown {
+    .cat-item:hover .cat-dropdown,
+    .cat-item.open .cat-dropdown {
         top: auto; /* still right under its own button */
         left: 0;
         right: 0;

@@ -255,12 +255,6 @@
     cursor: text;
 }
 
-.tf-input::placeholder {
-    color: var(--text);
-    opacity: 0.45;
-    font-weight: 700;
-}
-
 /* ── Custom dropdown fields (Rarity/Collection/Sort/Category) - reuses .custom-select-list/.custom-select-opt from Mainstyle.css ── */
 
 .tf-field--select {
@@ -337,12 +331,6 @@
     font-size: 0.875rem;
     font-weight: 700;
     caret-color: var(--accent);
-}
-
-.tf-select-search::placeholder {
-    color: var(--text);
-    opacity: 0.45;
-    font-weight: 700;
 }
 
 .tf-field--select.open .tf-select-btn {
@@ -469,6 +457,9 @@
 
 .tradeup-card {
     padding: 12px 10px 12px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 /* .skin-card.overflow:hidden (explore.css) and this rule have equal specificity as single classes, and explore.css

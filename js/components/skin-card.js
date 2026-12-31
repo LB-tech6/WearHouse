@@ -2,6 +2,7 @@
 import { getPrices, getItemPrice } from '../api/prices.js';
 import { priceSpan } from '../utils/currency.js';
 import { escapeHtml } from '../utils/escape.js';
+import { skinLink } from '../utils/links.js';
 import { rarityStyle } from '../utils/rarity.js';
 
 //what a price slot shows until fillPrices() puts the real number in
@@ -9,15 +10,17 @@ const PRICE_LOADING = '<span class="price-loading">…</span>';
 const NO_PRICE = '<span class="skin-card-price-label">No price yet</span>';
 export const PRICE_SLOT = `<p class="skin-card-price">${PRICE_LOADING}</p>`;
 
-//  data      - the data-* attributes that say which item this is, for the link and the price lookup
+//  data      - the data-* attributes that say which item this is, for the price lookup
+//  href      - the item's own page, or nothing if it doesn't have one
 //  label     - the small line above the name, e.g. the weapon
 //  hasPrice  - false for the few items that can't be looked up
 //  noPrices  - true for things that nobody sells, which don't get a place for a price
-export function itemCard({ data, name, label, image, rarity, minFloat, maxFloat, hasPrice = true, noPrices = false }) {
+export function itemCard({ data, href, name, label, image, rarity, minFloat, maxFloat, hasPrice = true, noPrices = false }) {
     const attributes = Object.entries(data).map(([key, value]) => `data-${key}="${escapeHtml(value)}"`).join(' ');
     const fullName = escapeHtml(label ? `${label} | ${name}` : name);
+    const tag = href ? 'a' : 'div';
     return `
-    <div class="skin-card" ${attributes} style="${rarityStyle(rarity?.color)}">
+    <${tag} class="skin-card" ${href ? `href="${escapeHtml(href)}"` : ''} ${attributes} style="${rarityStyle(rarity?.color)}">
         ${rarity ? `<span class="skin-rarity">${escapeHtml(rarity.name)}</span>` : ''}
         ${image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(image)}" alt="${fullName}">` : '<div class="skin-img-placeholder"></div>'}
         ${label ? `<span class="skin-weapon">${escapeHtml(label)}</span>` : ''}
@@ -32,7 +35,7 @@ export function itemCard({ data, name, label, image, rarity, minFloat, maxFloat,
             ${hasPrice ? PRICE_SLOT : `<p class="skin-card-price">${NO_PRICE}</p>`}
             ${data.def != null ? '<p class="skin-card-price-stattrak"></p>' : ''}
         </div>`}
-    </div>`;
+    </${tag}>`;
 }
 
 //the card for one skin from data/skins.json
@@ -41,6 +44,7 @@ export function skinCard(skin) {
     return itemCard({
         ...skin,
         data: { def: skin.defIndex, paint: skin.paintIndex },
+        href: skinLink(skin.defIndex, skin.paintIndex),
         label: special ? `★ ${skin.weapon}` : skin.weapon,
         name: `${skin.name ?? 'Vanilla'}${skin.phase ? ` | ${skin.phase}` : ''}`,
     });
@@ -81,16 +85,5 @@ export function fillPrices(root) {
         } catch {
             slot.innerHTML = '<span class="skin-card-price-label">Price didn\'t load</span>';
         }
-    });
-}
-
-export function attachSkinCardNav(grid) {
-    grid.addEventListener('click', e => {
-        const card = e.target.closest('.skin-card');
-        if (!card) return;
-        const { def, paint, stickerId, slug, id } = card.dataset;
-        if (def) window.location.hash = '#/skin/' + def + '-' + paint;
-        else if (stickerId) window.location.hash = '#/sticker/' + stickerId;
-        else if (slug && id) window.location.hash = '#/collectible/' + slug + '/' + id;
     });
 }

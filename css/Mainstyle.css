@@ -11,6 +11,7 @@
     --border:       #2F2348;
     --text:         #F5F3FF;
     --text-sec:     #BDB2DC;
+    --hint:         #9A8DBF; /* hints inside empty text boxes */
     --accent:       #A855F7;
     --accent-light: #D8B4FE;
     --accent-tint:  rgba(168, 85, 247, 0.08); /* behind something selected or hovered */
@@ -50,24 +51,14 @@
 }
 
 /* ── Scrollbars ── */
-/* Hidden everywhere - scrolling itself still works exactly as before (wheel, trackpad,
-   touch, keyboard, scroll-into-view), only the visual bar is gone. Needs all three:
-   scrollbar-width for Firefox, -ms-overflow-style for legacy Edge, and the
-   ::-webkit-scrollbar pseudo for Chrome/Safari/Edge. */
 
-html,
-body,
-* {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+html {
+    scrollbar-gutter: stable; /* keeps its space on short pages, so the header doesn't move from page to page */
 }
 
-*::-webkit-scrollbar,
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-    display: none;
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #5E4C8C transparent;
 }
 
 /* ── Base ── */
@@ -81,6 +72,11 @@ body {
     color: var(--text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100vh;
+}
+
+::placeholder {
+    color: var(--hint);
+    opacity: 1; /* Firefox makes them see-through */
 }
 
 /* ── Animations ── */
@@ -373,15 +369,14 @@ h1 + .price-date {
 
 .nav-btn {
     position: relative;
-    background: none;
-    border: none;
+    display: flex;
+    align-items: center;
     color: var(--text-sec);
-    font-family: inherit;
+    text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
     padding: 0 14px;
     height: 100%;
-    cursor: pointer;
     white-space: nowrap;
     transition: color 0.2s ease;
 }
@@ -457,17 +452,16 @@ h1 + .price-date {
     box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--accent-tint);
     backdrop-filter: blur(12px);
     opacity: 0;
+    visibility: hidden; /* so the keyboard can't get into it while it's closed. Same for the other menus */
     transform: translateY(-8px);
-    pointer-events: none;
-    transition:
-        opacity   0.2s ease,
-        transform 0.2s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
 }
 
 .locale-popup.open {
     opacity: 1;
+    visibility: visible;
     transform: translateY(0);
-    pointer-events: all;
+    transition-delay: 0s;
 }
 
 .locale-section {
@@ -542,15 +536,16 @@ h1 + .price-date {
     z-index: 10;
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
     opacity: 0;
+    visibility: hidden;
     transform: translateY(-6px);
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
 }
 
 .custom-select-list.open {
     opacity: 1;
+    visibility: visible;
     transform: translateY(0);
-    pointer-events: all;
+    transition-delay: 0s;
 }
 
 .custom-select-opt {

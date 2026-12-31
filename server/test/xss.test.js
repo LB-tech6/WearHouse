@@ -165,8 +165,9 @@ const escape = await import('../../js/utils/escape.js').catch(() => null);
 test('descriptions keep the game\'s own formatting and nothing else', { skip: !escape }, () => {
     assert.equal(
         escape.descriptionHtml(`<b>Bold</b> <i>it's</i> A &amp; B\\n\\n<span style='color:#ffd700;'>gold</span><br><br/>end`),
-        `<b>Bold</b> <i>it&#39;s</i> A &amp; B<br><br><br><br><span style="color:#ffd700">gold</span><br><br>end`
+        `<b>Bold</b> <i>it&#39;s</i> A &amp; B<br><br><span style="color:#ffd700">gold</span><br><br>end`
     );
+    assert.equal(escape.descriptionHtml(`An heirloom. \\n\\n<br/><i>\\"family\\"</i>\\n- One\\n- Two`), 'An heirloom.<br><br><i>&quot;family&quot;</i><br>- One<br>- Two');
     assert.doesNotMatch(escape.descriptionHtml('<script>alert(1)</script><b onclick="alert(1)">x</b>'), /<script|<b /);
     assert.doesNotMatch(escape.descriptionHtml('&lt;script&gt;alert(1)&lt;/script&gt;'), /<script/);
     assert.doesNotMatch(escape.descriptionHtml(`<span style='color:red;background:url(//evil)'>x`), /<span/);

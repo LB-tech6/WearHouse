@@ -26,8 +26,8 @@
 
     <header class="header">
         <div class="header-left">
-            <a href="#/" class="brand-link">
-                <img src="assets/Images/WearHouseIcon.png" alt="WearHouse Logo" class="logo">
+            <a href="#/" class="brand-link" aria-label="WearHouse">
+                <img src="assets/Images/WearHouseIcon.png" alt="" class="logo">
                 <span class="brand-name">Wear<span class="brand-accent">House</span></span>
             </a>
         </div>
@@ -35,18 +35,19 @@
         <div class="header-right">
 
             <!-- Nav links -->
-            <nav class="header-nav">
-                <button class="nav-btn" data-route="home">Home</button>
-                <button class="nav-btn" data-route="inventory">Inventory</button>
-                <button class="nav-btn" data-route="tradeup">Tradeup</button>
-                <button class="nav-btn" data-route="explore">Explore Skins</button>
+            <nav class="header-nav" aria-label="Main">
+                <a class="nav-btn" href="#/" data-route="home">Home</a>
+                <!-- Inventory isn't built yet, so it's not in the menu. Its address still works. Put this back when it's ready:
+                <a class="nav-btn" href="#/inventory" data-route="inventory">Inventory</a> -->
+                <a class="nav-btn" href="#/tradeup" data-route="tradeup">Trade-up</a>
+                <a class="nav-btn" href="#/explore" data-route="explore">Explore Skins</a>
             </nav>
 
             <div class="header-divider"></div>
 
             <!-- Currency picker -->
             <div class="locale-picker" id="localePicker">
-                <button class="btn locale-btn" id="localeBtn" aria-expanded="false" aria-haspopup="true">
+                <button class="btn locale-btn" id="localeBtn" title="Currency" aria-expanded="false" aria-haspopup="true">
                     <svg class="locale-globe" viewBox="0 0 24 24" fill="none">
                         <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
                         <path d="M12 3c-2 2.5-3.5 5.5-3.5 9s1.5 6.5 3.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -95,10 +96,10 @@
                 </div>
             </div>
 
-            <div class="btn steam-box">
-                <img src="assets/Images/steamLogo.png" alt="Steam" class="steam-icon">
+            <a class="btn steam-box" href="/auth/steam" aria-label="Sign in through Steam">
+                <img src="assets/Images/steamLogo.png" alt="" class="steam-icon">
                 <span>Sign in through Steam</span>
-            </div>
+            </a>
         </div>
     </header>
 

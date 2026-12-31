@@ -31,6 +31,7 @@ class FakeElement {
     get previousElementSibling() { return new FakeElement(this.page); }
     getBoundingClientRect() { return { top: 0 }; }
     setAttribute() {}
+    removeAttribute() {}
     appendChild() {}
     remove() {}
     focus() {}

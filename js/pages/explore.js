@@ -5,8 +5,9 @@ import { getCollections } from '../api/collections.js';
 import { getAgents, getCharms, getPatches, getMusicKits, getGraffiti, getPins, getStickers } from '../api/collectibles.js';
 import { getHighlights } from '../api/highlights.js';
 import { escapeHtml } from '../utils/escape.js';
+import { collectibleLink, collectibleTypeLink, crateLink, goldsLink, skinLink, stickerLink, weaponLink } from '../utils/links.js';
 import { rarityStyle } from '../utils/rarity.js';
-import { PRICE_SLOT, attachSkinCardNav, fillPrices, itemCard, skinCard } from '../components/skin-card.js';
+import { PRICE_SLOT, fillPrices, itemCard, skinCard } from '../components/skin-card.js';
 import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { attachBackButton } from '../components/back-button.js';
 import { renderNotFound } from './not-found.js';
@@ -15,21 +16,21 @@ import { renderNotFound } from './not-found.js';
 const SHORT_LIST = 12;
 const openedLists = new Set(); //so they're still open after going to a case and back
 
-function renderCrateSection (items, title) {
-    let goldItems = []
-    const cards = items.map(i => {
-        const name = escapeHtml(i.name);
-        const img = escapeHtml(i.image);
-        if (i.contains_rare) goldItems.push(...i.contains_rare); //collections don't have a contains_rare field at all
-        const count = i.contains ? i.contains.length : 0;
+//the card for a weapon, case, collection or anything else you can look inside. count is e.g. "35 skins"
+function groupCard({ href, name, image, count = '' }) {
+    return `
+        <a class="weapon-card" href="${escapeHtml(href)}">
+            ${image ? `<img class="weapon-card-img" loading="lazy" src="${escapeHtml(image)}" alt="">` : '<span class="weapon-card-img weapon-card-img--empty"></span>'}
+            <span class="weapon-card-name">${escapeHtml(name)}</span>
+            ${count !== '' ? `<span class="weapon-card-count">${count}</span>` : ''}
+        </a>`;
+}
 
-        return `
-        <button class="weapon-card" data-crate="${name}">
-            ${img ? `<img class="weapon-card-img" loading="lazy" src="${img}" alt="${name}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
-            <span class="weapon-card-name">${name}</span>
-            <span class="weapon-card-count">${count} ${count === 1 ? 'item' : 'items'}</span>
-        </button>`;
-    }).join('');
+const howMany = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+function renderCrateSection(items, title) {
+    const cards = items.map(({ name, image, contains }) =>
+        groupCard({ href: crateLink(name), name, image, count: howMany(contains?.length ?? 0, 'item') })).join('');
 
     const long = items.length > SHORT_LIST && !openedLists.has(title);
     return `
@@ -60,18 +61,12 @@ function explorePageSorting(skins, weaponData) {
     return categoryOrder.map(category => {
         const weapons = weaponData[category];
 
-        const cards = weapons.map(w => {
-            const weapon = escapeHtml(w.name);
-            const count = counts[w.name] ?? 0;
-            const img = escapeHtml(skins.find(s => s.weapon === w.name)?.image);
-
-            return `
-            <button class="weapon-card" data-weapon="${weapon}">
-                ${img ? `<img class="weapon-card-img" loading="lazy" src="${img}" alt="${weapon}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
-                <span class="weapon-card-name">${weapon}</span>
-                <span class="weapon-card-count">${count} ${count === 1 ? 'skin' : 'skins'}</span>
-            </button>`;
-        }).join('');
+        const cards = weapons.map(({ name }) => groupCard({
+            href: weaponLink(name),
+            name,
+            image: skins.find(s => s.weapon === name)?.image,
+            count: howMany(counts[name] ?? 0, 'skin'),
+        })).join('');
 
         let weaponCat = nameMap[category] || category[0].toUpperCase() + category.slice(1);
 
@@ -101,7 +96,7 @@ function renderCategorySidebar() {
                 <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
                 <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
-            <input class="sideBarSearch" type="text" placeholder="Search weapons, cases, collections..." autocomplete="off">
+            <input class="sideBarSearch" type="text" placeholder="Weapon or case..." aria-label="Search weapons, cases and collections" autocomplete="off">
         </div>
         <div class="category-sidebar-list">
             ${weaponBtns}
@@ -162,11 +157,13 @@ function renderCrateContentsCard(items, crateName, skins, stickers) {
         };
         if (match) {
             const { defIndex, paintIndex, minFloat, maxFloat } = match;
-            return itemCard({ ...card, data: { def: defIndex, paint: paintIndex }, minFloat, maxFloat });
+            return itemCard({ ...card, data: { def: defIndex, paint: paintIndex }, href: skinLink(defIndex, paintIndex), minFloat, maxFloat });
         }
         //sticker capsule contents aren't skins - i.id doesn't match stickers.json's id scheme, so look up by name instead
         const sticker = stickers?.find(s => s.name === i.name);
-        return itemCard({ ...card, data: { 'sticker-id': sticker ? sticker.id : i.id }, hasPrice: !!sticker });
+        return sticker
+            ? itemCard({ ...card, data: { 'sticker-id': sticker.id }, href: stickerLink(sticker.id) })
+            : itemCard({ ...card, data: {}, hasPrice: false });
     }).join('');
 }
 
@@ -208,13 +205,7 @@ function renderCollectibles(agents, charms, patches, musicKits, graffiti, pins, 
 
     const cards = Object.entries(COLLECTIBLE_TYPES).map(([slug, { label }]) => {
         const items = itemsBySlug[slug];
-        const firstImage = escapeHtml(items[0]?.image);
-        return `
-        <button class="weapon-card" data-collectible="${slug}">
-            ${firstImage ? `<img class="weapon-card-img" loading="lazy" src="${firstImage}" alt="${label}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
-            <span class="weapon-card-name">${label}</span>
-            <span class="weapon-card-count">${items ? items.length : ''}</span>
-        </button>`;
+        return groupCard({ href: collectibleTypeLink(slug), name: label, image: items[0]?.image, count: howMany(items.length, 'item') });
     }).join('');
 
     return `
@@ -243,6 +234,7 @@ function renderCollectibleItems(items, label) {
     const [slug] = Object.entries(COLLECTIBLE_TYPES).find(([, type]) => type.label === label);
     return items.map(item => itemCard({
         data: { slug, id: item.id },
+        href: collectibleLink(slug, item.id),
         name: slug === 'agents' ? item.marketHashName : item.name,
         image: item.image,
         rarity: item.rarity,
@@ -262,9 +254,7 @@ function renderCollectibleItems(items, label) {
 //180ms rather than the header search's 120ms for the same reason - that one only rebuilds a small dropdown.
 //
 //Only the cards are re-rendered. The input itself lives up in .explore-header, outside #skinGrid, so
-//replacing the grid never blows away focus or the caret. The click handlers are delegated on grid too
-//(attachSkinCardNav, and the golds card's), so they keep working on the new cards without re-attaching -
-//re-attaching here would stack a duplicate listener on every keystroke.
+//replacing the grid never blows away focus or the caret.
 function attachGridSearch(grid, items, { render, text, prefix = '' }) {
     const input = document.querySelector('.gridSearch');
     if (!input || !items) return;
@@ -345,7 +335,7 @@ export function renderExplorePage(weapon = null) {
 
     if (hasPrices) showPriceDate();
     attachBackButton(document.querySelector('.explore-layout'), () => {
-        window.location.hash = isGolds ? '#/explore/crate/' + encodeURIComponent(crateName) : '#/explore';
+        window.location.hash = isGolds ? crateLink(crateName) : '#/explore';
     });
 
     if (!weapon) {
@@ -375,7 +365,6 @@ export function renderExplorePage(weapon = null) {
                 const golds = crate ? crate.contains_rare : [];
                 grid.innerHTML = renderCrateContentsCard(golds, crateName, skins, stickers);
                 fillPrices(grid);
-                attachSkinCardNav(grid);
                 attachGridSearch(grid, golds, {
                     render: list => renderCrateContentsCard(list, crateName, skins, stickers),
                     text: i => i.name,
@@ -386,25 +375,20 @@ export function renderExplorePage(weapon = null) {
             const goldCount = crate && crate.contains_rare ? crate.contains_rare.length : 0;
             const goldsPreview = crate && crate.contains_rare ? crate.contains_rare.slice(0, 24) : [];
             const goldsMosaic = goldsPreview.length
-                ? `<div class="weapon-card-mosaic">${goldsPreview.map(g => `<img loading="lazy" src="${escapeHtml(g.image)}" alt="${escapeHtml(g.name)}">`).join('')}</div>`
+                ? `<div class="weapon-card-mosaic">${goldsPreview.map(g => `<img loading="lazy" src="${escapeHtml(g.image)}" alt="">`).join('')}</div>`
                 : '<div class="weapon-card-img weapon-card-img--empty"></div>';
 
             const goldsCard = goldCount === 0 ? '' : `
-            <button class="weapon-card weapon-card--mosaic" data-golds="${escapeHtml(crateName)}" style="${rarityStyle('#ffd700')}">
+            <a class="weapon-card weapon-card--mosaic" href="${escapeHtml(goldsLink(crateName))}" style="${rarityStyle('#ffd700')}">
                 ${goldsMosaic}
                 <span class="weapon-card-name">Golds</span>
-                <span class="weapon-card-count">${goldCount} ${goldCount === 1 ? 'gold' : 'golds'}</span>
-            </button>`;
+                <span class="weapon-card-count">${howMany(goldCount, 'gold')}</span>
+            </a>`;
             const hero = document.getElementById('caseHero');
             if (hero && crate) { hero.innerHTML = renderCaseCard(crate, await getCrateId(crateName)); fillPrices(hero); }
             const contents = crate ? crate.contains : [];
             grid.innerHTML = goldsCard + renderCrateContentsCard(contents, crateName, skins, stickers);
             fillPrices(grid);
-            grid.addEventListener('click', e => {
-                const card = e.target.closest('.weapon-card');
-                if (card && card.dataset.golds) window.location.hash = '#/explore/crate/' + encodeURIComponent(crateName) + '/golds';
-            });
-            attachSkinCardNav(grid);
             attachGridSearch(grid, contents, {
                 render: list => renderCrateContentsCard(list, crateName, skins, stickers),
                 text: i => i.name,
@@ -421,7 +405,6 @@ export function renderExplorePage(weapon = null) {
             if (!grid) return;
             grid.innerHTML = renderCollectibleItems(items, type.label);
             fillPrices(grid);
-            attachSkinCardNav(grid);
             attachGridSearch(grid, items, {
                 render: list => renderCollectibleItems(list, type.label),
                 //agents show marketHashName on the card and the rest show name, so match against whichever
@@ -438,7 +421,6 @@ export function renderExplorePage(weapon = null) {
             if (!grid) return;
             grid.innerHTML = renderSkinCard(skins, weapon);
             fillPrices(grid);
-            attachSkinCardNav(grid);
             attachGridSearch(grid, skins, {
                 render: list => renderSkinCard(list, weapon),
                 //the card shows weapon, skin name and phase as separate lines, so match across all three -
@@ -461,17 +443,10 @@ export function renderExplorePage(weapon = null) {
                 + renderCollectibles(agents, charms, patches, musicKits, graffiti, pins, highlights);
             grid.addEventListener('click', e => {
                 const more = e.target.closest('.weapon-grid-more');
-                if (more) {
-                    openedLists.add(more.dataset.list);
-                    more.previousElementSibling.classList.remove('weapon-grid--long');
-                    more.remove();
-                    return;
-                }
-                const card = e.target.closest('.weapon-card');
-                if (!card) return;
-                if (card.dataset.crate) window.location.hash = '#/explore/crate/' + encodeURIComponent(card.dataset.crate);
-                else if (card.dataset.collectible) window.location.hash = '#/explore/collectible/' + card.dataset.collectible;
-                else if (card.dataset.weapon) window.location.hash = '#/explore/' + encodeURIComponent(card.dataset.weapon);
+                if (!more) return;
+                openedLists.add(more.dataset.list);
+                more.previousElementSibling.classList.remove('weapon-grid--long');
+                more.remove();
             });
 
             //flat list of every individual weapon/case/collection/capsule/souvenir, each tagged with the section it belongs
@@ -516,14 +491,7 @@ export function renderExplorePage(weapon = null) {
                     ? sections.map(({ section, items }) => `
                         <section>
                             <h2 class="weapon-category-title">${section}</h2>
-                            <div class="weapon-grid">${items.map(item => {
-                                const name = escapeHtml(item.name);
-                                return `
-                                <button class="weapon-card" ${item.kind === 'weapon' ? `data-weapon="${name}"` : `data-crate="${name}"`}>
-                                    ${item.image ? `<img class="weapon-card-img" loading="lazy" src="${escapeHtml(item.image)}" alt="${name}">` : '<div class="weapon-card-img weapon-card-img--empty"></div>'}
-                                    <span class="weapon-card-name">${name}</span>
-                                </button>`;
-                            }).join('')}</div>
+                            <div class="weapon-grid">${items.map(({ kind, name, image }) => groupCard({ href: kind === 'weapon' ? weaponLink(name) : crateLink(name), name, image })).join('')}</div>
                         </section>`).join('')
                     : '<p class="explore-empty">No matches found.</p>';
             });

@@ -6,6 +6,7 @@ import { renderSkinDetail }    from './pages/skin-detail.js';
 import { renderStickerDetail } from './pages/sticker-detail.js';
 import { renderCollectibleDetail } from './pages/collectible-detail.js';
 import { renderNotFound }      from './pages/not-found.js';
+import { isPlainClick }        from './utils/links.js';
 
 const ROUTES = {
     '':               renderHome,
@@ -32,6 +33,7 @@ function getRouteParam() {
 function updateActiveNav(route) {
     document.querySelectorAll('.nav-btn[data-route]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.route === route);
+        btn.setAttribute('aria-current', btn.dataset.route === route ? 'page' : 'false');
     });
 }
 
@@ -70,9 +72,11 @@ function navigate() {
 
 export function initRouter() {
     document.querySelectorAll('.nav-btn[data-route]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            forceTop = true;
-            window.location.hash = '/' + btn.dataset.route;
+        btn.addEventListener('click', e => {
+            if (!isPlainClick(e)) return;
+            //already on this page, so the address won't change and navigate() won't run
+            if (btn.hash === (window.location.hash || '#/')) scrollTo(0, 0);
+            else forceTop = true;
         });
     });
 

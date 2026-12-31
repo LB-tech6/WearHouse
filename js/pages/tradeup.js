@@ -6,6 +6,7 @@ import { priceSpan, applyPrice, toUsd } from '../utils/currency.js';
 import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { WEAR_TIERS, wearTiersFor } from '../utils/wear-tiers.js';
 import { escapeHtml } from '../utils/escape.js';
+import { isPlainClick, skinLink } from '../utils/links.js';
 import { rarityStyle } from '../utils/rarity.js';
 import {
     computeGoldOutcomes, computeStandardOutcomes, parseRareItemName,
@@ -181,7 +182,7 @@ function wireDropdown(fieldEl, onSelect, searchable = false) {
 function renderTradeupCard(skin, collection, collectionImage) {
     const stattrakSuffix = currentCategory() === 'StatTrak' ? ' <sup class="stattrak-badge">StatTrak™</sup>' : '';
     return `
-    <div class="skin-card tradeup-card" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" style="${rarityStyle(skin.rarity.color)}">
+    <button type="button" class="skin-card tradeup-card" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" style="${rarityStyle(skin.rarity.color)}">
         <div class="tradeup-price-row">
             <span class="tradeup-price-pill tradeup-price-low">…</span>
             <span class="tradeup-price-sep">–</span>
@@ -201,7 +202,7 @@ function renderTradeupCard(skin, collection, collectionImage) {
             <span class="skin-weapon">${escapeHtml(skin.weapon)}</span>
             <p class="skin-name">${escapeHtml(skin.name)}${stattrakSuffix}</p>
         </div>
-    </div>`;
+    </button>`;
 }
 
 //purely decorative, represents how many slots need to be filled for a tradeup to work
@@ -264,19 +265,19 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
                 <span class="skin-weapon">${escapeHtml(skin.weapon)}</span>
                 <p class="skin-name">${escapeHtml(skin.name)}${stattrakSuffix}</p>
             </div>
-            <input class="tradeup-float-input" type="number" min="0" max="1" step="0.001" value="${float}">
+            <input class="tradeup-float-input" type="number" min="0" max="1" step="0.001" value="${float}" aria-label="Float">
             <div class="tradeup-card-actions">
-                <button class="tradeup-card-btn tradeup-edit-btn" type="button">
+                <button class="tradeup-card-btn tradeup-edit-btn" type="button" aria-label="Change price">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-receipt-2"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2" /><path d="M14 8h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5m2 0v1.5m0 -9v1.5" /></svg>
                 </button>
-                <button class="tradeup-card-btn tradeup-copy-btn" type="button">
+                <button class="tradeup-card-btn tradeup-copy-btn" type="button" aria-label="Add another">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-copy">
                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                         <path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" />
                         <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />
                     </svg>
                 </button>
-                <button class="tradeup-card-btn tradeup-delete-btn" type="button">
+                <button class="tradeup-card-btn tradeup-delete-btn" type="button" aria-label="Remove">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-trash">
                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                         <path d="M4 7l16 0" />
@@ -532,9 +533,10 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
         const profit = skin.price !== null ? skin.price - total : null;
         const [weapon, name] = skin.name.split('|').map(n => n.trim());
         const cardClass = skin.price === null ? '' : skin.price > total ? 'tradeup-outcome-card--positive' : 'tradeup-outcome-card--negative';
-        const linkAttrs = skin.defIndex != null ? `data-def="${skin.defIndex}" data-paint="${skin.paintIndex}"` : '';
+        const tag = skin.defIndex != null ? 'a' : 'div'; //couldn't be matched to a real skin, so there's no page to go to
+        const href = skin.defIndex != null ? `href="${skinLink(skin.defIndex, skin.paintIndex)}"` : '';
         return `
-        <div class="skin-card tradeup-outcome-card ${cardClass}" ${linkAttrs}>
+        <${tag} class="skin-card tradeup-outcome-card ${cardClass}" ${href}>
             <div class="tradeup-outcome-top">
                 <span class="probability-per-skin">${formatProbability(skin.probability)}</span>
                 ${profit !== null ? `<span class="profit-per-skin">${(profit > 0 ? '+' : '') + priceSpan(profit)}</span>` : ''}
@@ -555,7 +557,7 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
             </div>
             <p class="tradeup-outcome-float">${tierKeyForFloat(outputFloat)} - ${outputFloat}</p>
             <p class="tradeup-outcome-price">${priceSpan(skin.price)}</p>
-        </div>`;
+        </${tag}>`;
     });
 
     document.getElementById('tradeupPossibleOutcomes').innerHTML = cardsHTML.join('');
@@ -661,7 +663,7 @@ export function renderTradeup() {
     document.getElementById('app').innerHTML = ` 
         <div class="tradeup-layout">
             <div class="tradeup-head">
-                <h1 class="tradeup-title">Select Skins for TradeUp</h1>
+                <h1 class="tradeup-title">Trade-up Calculator</h1>
                 ${PRICE_DATE}
             </div>
             <div class="tradeup-columns">
@@ -879,10 +881,8 @@ export function renderTradeup() {
         })
 
         document.getElementById('tradeupPossibleOutcomes')?.addEventListener('click', e => {
-            const card = e.target.closest('.tradeup-outcome-card');
-            if (!card || !card.dataset.def) return; //no def/paint - couldn't resolve this outcome to a real skin
-            saveTradeupState();
-            window.location.hash = '#/skin/' + card.dataset.def + '-' + card.dataset.paint;
+            //so everything is still here after looking at the skin and coming back
+            if (e.target.closest('a.tradeup-outcome-card') && isPlainClick(e)) saveTradeupState();
         });
 
         const pricePopup = document.getElementById('tradeupPricePopup');

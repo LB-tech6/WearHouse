@@ -1,10 +1,11 @@
 import { renderSearchSection, initSearch } from '../components/search.js';
-import { attachSkinCardNav, fillPrices, skinCard } from '../components/skin-card.js';
+import { fillPrices, skinCard } from '../components/skin-card.js';
 import { PRICE_DATE, showPriceDate } from '../components/price-date.js';
 import { getMarkets } from '../api/markets.js';
 import { getSkins } from '../api/skins.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatDate } from '../utils/format.js';
+import { crateLink } from '../utils/links.js';
 
 //The skins on the home page, in this order. Change them to whatever you like: write them as "Weapon | Skin",
 //exactly as they appear on the site. Six fill one row on a computer.
@@ -38,7 +39,7 @@ export function newestCollections(skins, howMany = NEWEST_COLLECTIONS) {
 
 function collectionLink({ name, image, releaseDate, count }) {
     return `
-    <a class="collection-link" href="#/explore/crate/${escapeHtml(encodeURIComponent(name))}">
+    <a class="collection-link" href="${escapeHtml(crateLink(name))}">
         ${image ? `<img class="collection-link-img" src="${escapeHtml(image)}" alt="">` : ''}
         <span>
             <span class="collection-link-name">${escapeHtml(name)}</span>
@@ -83,6 +84,5 @@ export async function renderHome() {
     }
     featured.innerHTML = featuredSkins(skins).map(skinCard).join('');
     fillPrices(featured);
-    attachSkinCardNav(featured);
     newest.innerHTML = newestCollections(skins).map(collectionLink).join('');
 }
