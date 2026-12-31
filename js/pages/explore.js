@@ -10,6 +10,10 @@ import { PRICE_SLOT, attachSkinCardNav, fillPrices, itemCard, skinCard } from '.
 import { attachBackButton } from '../components/back-button.js';
 import { renderNotFound } from './not-found.js';
 
+//On a phone, longer lists than this start with this many and a "Show all" button. The rest is in explore.css.
+const SHORT_LIST = 12;
+const openedLists = new Set(); //so they're still open after going to a case and back
+
 function renderCrateSection (items, title) {
     let goldItems = []
     const cards = items.map(i => {
@@ -26,10 +30,12 @@ function renderCrateSection (items, title) {
         </button>`;
     }).join('');
 
+    const long = items.length > SHORT_LIST && !openedLists.has(title);
     return `
     <section id="category-${slugify(title)}">
         <h2 class="weapon-category-title">${title}</h2>
-        <div class="weapon-grid">${cards}</div>
+        <div class="weapon-grid ${long ? 'weapon-grid--long' : ''}">${cards}</div>
+        ${long ? `<button class="btn weapon-grid-more" type="button" data-list="${title}">Show all ${items.length}</button>` : ''}
     </section>`;
 }
 
@@ -76,29 +82,6 @@ function explorePageSorting(skins, weaponData) {
     }).join('');
 }
 
-function smoothScrollTo(targetY, duration = 600) {
-    const startY = window.scrollY;
-    const distance = targetY - startY;
-    const startTime = performance.now();
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        window.scrollTo(0, targetY - 200);
-        return;
-    }
-
-    function step(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3); //ease-out cubic
-
-        window.scrollTo(0, (startY + distance * eased)-200);
-
-        if (progress < 1) requestAnimationFrame(step);
-    }
-
-    requestAnimationFrame(step);
-}
-
 function renderCategorySidebar() {
     const weaponBtns = categoryOrder.map(category => {
         const label = nameMap[category] || category[0].toUpperCase() + category.slice(1);
@@ -110,7 +93,7 @@ function renderCategorySidebar() {
     }).join('');
 
     return `
-    <nav class="category-sidebar">
+    <nav class="category-sidebar" aria-label="Categories">
         <p class="categoryTitle">Categories</p>
         <div class="sideBarSearch-wrap">
             <svg class="sideBarSearch-icon" viewBox="0 0 24 24" fill="none">
@@ -324,7 +307,7 @@ export function renderExplorePage(weapon = null) {
     const title = escapeHtml(isCollectible ? collectibleLabel : isCrate ? crateName : weapon); //comes straight from the URL
 
     app.innerHTML = `
-        <div class="explore-layout">
+        <div class="explore-layout ${weapon ? '' : 'explore-layout--categories'}">
             ${!weapon ? renderCategorySidebar() : ''}
             <div class="explore-main">
                 <div class="explore-header">
@@ -363,7 +346,8 @@ export function renderExplorePage(weapon = null) {
             const btn = e.target.closest('.category-sidebar-btn');
             if (!btn) return;
             const target = document.getElementById(btn.dataset.target);
-            if (target) smoothScrollTo(target.getBoundingClientRect().top + window.scrollY);
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
         });
     }
 
@@ -467,14 +451,20 @@ export function renderExplorePage(weapon = null) {
                 + renderCrateSection(collections, 'Collections')
                 + renderCrateSection(capsules, 'Sticker Capsules')
                 + renderCrateSection(souvenirs, 'Souvenir Packages')
-                + renderCollectibles(agents, charms, patches, musicKits, graffiti, pins, highlights)
-                grid.addEventListener('click', e => {
+                + renderCollectibles(agents, charms, patches, musicKits, graffiti, pins, highlights);
+            grid.addEventListener('click', e => {
+                const more = e.target.closest('.weapon-grid-more');
+                if (more) {
+                    openedLists.add(more.dataset.list);
+                    more.previousElementSibling.classList.remove('weapon-grid--long');
+                    more.remove();
+                    return;
+                }
                 const card = e.target.closest('.weapon-card');
                 if (!card) return;
                 if (card.dataset.crate) window.location.hash = '#/explore/crate/' + encodeURIComponent(card.dataset.crate);
                 else if (card.dataset.collectible) window.location.hash = '#/explore/collectible/' + card.dataset.collectible;
                 else if (card.dataset.weapon) window.location.hash = '#/explore/' + encodeURIComponent(card.dataset.weapon);
-
             });
 
             //flat list of every individual weapon/case/collection/capsule/souvenir, each tagged with the section it belongs

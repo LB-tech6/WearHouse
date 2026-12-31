@@ -47,6 +47,8 @@ function navigate() {
     //hasOwn, because plain ROUTES[route] also finds things every object has, like "constructor"
     let render = Object.hasOwn(ROUTES, route) ? ROUTES[route] : renderHome;
     let param  = null;
+    //read now, because drawing the page makes it short for a moment, which scrolls to the top and saves that instead
+    const saved = localStorage.getItem('scroll:' + hash);
     try {
         param = getRouteParam();
     } catch {
@@ -62,7 +64,6 @@ function navigate() {
     //waits for real content on async pages (explore.js) without guessing at timing
     Promise.resolve(result).then(() => {
         if (skipRestore) { scrollTo(0, 0); return; }
-        const saved = localStorage.getItem('scroll:' + hash);
         scrollTo(0, saved ? Number(saved) : 0);
     });
 }

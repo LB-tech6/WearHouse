@@ -5,7 +5,7 @@
 .tradeup-layout {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 68px); /* fills the space below the 68px site header - lets the two columns split whatever's left */
+    height: calc(100vh - var(--header)); /* fills the space below the site header - lets the two columns split whatever's left */
     width: 100%;
     padding: var(--page-y) var(--page-x);
     animation: fadeIn 0.2s ease;
@@ -73,7 +73,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -121,7 +121,7 @@
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--line);
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--text);
@@ -147,7 +147,7 @@
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--line);
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--text);
@@ -167,7 +167,7 @@
 }
 
 .tradeup-outcome-skin {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-sec);
     margin: 2px 0 0;
@@ -177,7 +177,7 @@
     text-align: center;
     margin-top: 4px;
     color: var(--text-sec);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -247,7 +247,7 @@
 }
 
 .tf-label {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -488,17 +488,15 @@
 }
 
 .tradeup-card .skin-weapon {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
 }
 
 .tradeup-card .skin-name {
     font-size: 0.85rem;
 }
 
-/* em, not rem - scales relative to whichever .skin-name context it's sitting in (left picker card vs right input
-   card have different base sizes) rather than needing a size tuned per context */
 .stattrak-badge {
-    font-size: 0.6em;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-sec);
 }
@@ -525,7 +523,7 @@
     -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--line);
     color: var(--text);
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -534,7 +532,7 @@
 .tradeup-price-sep {
     flex-shrink: 0;
     color: var(--text-sec);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
 
 /* hidden by default - editPrice() in tradeup.js just toggles .open, all the show/hide logic lives here.
@@ -571,7 +569,7 @@
 }
 
 .tradeup-price-popup-box .tf-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
 
 .tradeup-price-popup-close {
@@ -663,7 +661,7 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: var(--text);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
     padding: 5px 10px;
@@ -889,5 +887,16 @@
     .tf-field--search {
         min-width: 0;
         flex: 1 1 auto;
+    }
+
+    .tradeup-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* smaller, and iPhones zoom in when you tap them */
+    .tf-input,
+    .tf-select-search,
+    .tradeup-float-input {
+        font-size: 1rem;
     }
 }

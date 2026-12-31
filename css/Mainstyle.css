@@ -31,6 +31,8 @@
     --page-x: 40px;
     --page-y: 36px;
 
+    --header: 68px; /* its height, for everything that sits right below it */
+
     --title: clamp(1.6rem, 2.6vw, 2.1rem);
 }
 
@@ -174,7 +176,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 68px);
+    min-height: calc(100vh - var(--header));
     padding: 0 24px;
     animation: fadeIn 0.2s ease;
 }
@@ -186,7 +188,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 68px);
+    min-height: calc(100vh - var(--header));
     gap: 14px;
     padding: 24px;
     text-align: center;
@@ -215,7 +217,7 @@ body {
     border: 1px solid var(--accent-line);
     border-radius: 999px;
     color: var(--accent);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -229,7 +231,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 68px;
+    height: var(--header);
     background: var(--card);
     border-bottom: 1px solid var(--border);
     padding: 0 var(--page-x);
@@ -350,6 +352,7 @@ body {
 .header-nav {
     display: flex;
     align-items: center;
+    height: 100%;
 }
 
 .nav-btn {
@@ -361,7 +364,7 @@ body {
     font-size: 0.875rem;
     font-weight: 500;
     padding: 0 14px;
-    height: 68px;
+    height: 100%;
     cursor: pointer;
     white-space: nowrap;
     transition: color 0.2s ease;
@@ -458,7 +461,7 @@ body {
 }
 
 .locale-section-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -576,44 +579,45 @@ body {
         padding: 0 9px;
         font-size: 0.82rem;
     }
+
+    .steam-user {
+        max-width: 90px;
+    }
 }
 
+/* the menu gets its own row under the logo and the buttons */
 @media (max-width: 860px) {
+    :root {
+        --header: 97px;
+    }
+
     .header {
-        flex-wrap: wrap;
-        height: auto;
-        min-height: 68px;
-        padding: 12px var(--page-x);
-        row-gap: 10px;
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        grid-template-rows: 56px 40px;
+        column-gap: 8px;
     }
 
     .header-right {
-        height: auto;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        row-gap: 10px;
+        display: contents;
     }
 
     .header-nav {
-        order: 1;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    .nav-btn {
-        height: 38px;
+        grid-row: 2;
+        grid-column: 1 / -1;
+        margin: 0 -9px; /* lines the first word up with the logo */
     }
 
     .header-divider {
         display: none;
     }
 
-    .steam-box {
-        align-self: auto;
+    .header .btn {
         height: 38px;
-        border-radius: var(--radius-s);
+    }
+
+    .header .steam-logout {
+        height: 28px;
     }
 }
 
@@ -633,8 +637,18 @@ body {
         display: none; /* icon-only on very small screens - not enough room for the full label */
     }
 
-    .steam-box {
-        padding: 0 12px;
+    .steam-box,
+    .steam-box[data-signed-in="true"] {
+        padding: 0 10px;
+    }
+
+    .steam-box[data-signed-in="true"] {
+        padding-right: 5px;
+        gap: 8px;
+    }
+
+    .locale-btn {
+        padding: 0 10px;
     }
 
     #localeLabel {

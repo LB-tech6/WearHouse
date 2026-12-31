@@ -6,7 +6,7 @@
     max-width: 1200px;
     margin: 0 auto;
     padding: var(--page-y) var(--page-x);
-    min-height: calc(100vh - 68px);
+    min-height: calc(100vh - var(--header));
     animation: fadeIn 0.2s ease;
 }
 
@@ -84,7 +84,7 @@
 }
 
 .detail-stat-label {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -346,7 +346,7 @@ a.market-row:hover {
 }
 
 .highlight-meta-label {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
