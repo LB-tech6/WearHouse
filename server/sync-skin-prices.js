@@ -9,6 +9,8 @@ const SKINS_PATH = path.join(__dirname, '..', 'data', 'skins.json'); //the json 
 
 const { Pool } = pg; //connection pool with a set of reusable connections to postgres
 const pool = new Pool({ connectionString: process.env.DATABASE_URL }); //creates the pool ready for a pool.query()
+//without this, Postgres dropping an idle connection between batches would crash the script
+pool.on('error', err => console.error('Lost a database connection, will reconnect:', err.message));
 
 const CS2CAP_API_KEY = process.env.CS2CAP_API_KEY;
 if (!CS2CAP_API_KEY) throw new Error('CS2CAP_API_KEY not set in server/.env');

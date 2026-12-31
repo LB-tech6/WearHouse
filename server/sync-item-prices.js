@@ -9,6 +9,8 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 
 const { Pool } = pg;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+//without this, Postgres dropping an idle connection between batches would crash the script
+pool.on('error', err => console.error('Lost a database connection, will reconnect:', err.message));
 
 const CS2CAP_API_KEY = process.env.CS2CAP_API_KEY;
 if (!CS2CAP_API_KEY) throw new Error('CS2CAP_API_KEY not set in server/.env');

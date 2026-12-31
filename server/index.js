@@ -20,6 +20,10 @@ const pool = new Pool({
     application_name: 'wearhouse-api',
 });
 
+//Restarting Postgres cuts the idle connections waiting in the pool. Without this listener that crashes the whole
+//server; with it, the pool drops the dead connection and opens a new one for the next request.
+pool.on('error', err => console.error('Lost a database connection, will reconnect:', err.message));
+
 const app = express();
 const PORT = process.env.PORT || 3001;
 
