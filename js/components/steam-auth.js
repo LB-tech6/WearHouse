@@ -20,7 +20,7 @@ export async function initSteamAuth() {
     box.innerHTML = `
         ${user.avatar ? `<img class="steam-avatar" src="${escapeHtml(user.avatar)}" alt="">` : ''}
         <span class="steam-user"></span>
-        <button class="steam-logout" type="button" title="Sign out">Sign out</button>
+        <button class="btn steam-logout" type="button" title="Sign out">Sign out</button>
     `;
     //textContent, not interpolated into the innerHTML above - Steam display names are chosen by
     //the user, so a name like <img src=x onerror=...> would otherwise run as markup

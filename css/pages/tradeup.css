@@ -7,7 +7,7 @@
     flex-direction: column;
     height: calc(100vh - 68px); /* fills the space below the 68px site header - lets the two columns split whatever's left */
     width: 100%;
-    padding: 48px 40px 48px 60px;
+    padding: var(--page-y) var(--page-x);
     animation: fadeIn 0.2s ease;
 }
 
@@ -21,7 +21,7 @@
 }
 
 .tradeup-title {
-    font-size: 2.4rem;
+    font-size: var(--title);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
@@ -38,8 +38,8 @@
     margin-top: 20px; /* sits below the skin cards/placeholders in .tradeup-right-col, not above the columns */
     padding: 16px 24px;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .tradeup-outcomes-title {
@@ -66,9 +66,9 @@
     gap: 3px;
     min-width: 0;
     padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
 }
 
 .tradeup-outcome-label {
@@ -91,11 +91,11 @@
 }
 
 .tradeup-outcome-value--positive {
-    color: #56c98d;
+    color: var(--good);
 }
 
 .tradeup-outcome-value--negative {
-    color: #c93b3b;
+    color: var(--bad);
 }
 
 /* ── Possible outcomes preview - the trade-up's potential results ── */
@@ -123,7 +123,7 @@
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     font-size: 0.66rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -131,11 +131,11 @@
 }
 
 .tradeup-outcome-card--positive .profit-per-skin {
-    color: #56c98d;
+    color: var(--good);
 }
 
 .tradeup-outcome-card--negative .profit-per-skin {
-    color: #c93b3b;
+    color: var(--bad);
 }
 
 /* same pill as .profit-per-skin, mirrored into the opposite corner */
@@ -149,7 +149,7 @@
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     font-size: 0.66rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -207,11 +207,11 @@
 }
 
 .tradeup-outcome-card--positive .tradeup-outcome-price {
-    color: #56c98d;
+    color: var(--good);
 }
 
 .tradeup-outcome-card--negative .tradeup-outcome-price {
-    color: #c93b3b;
+    color: var(--bad);
 }
 
 /* ── Filter toolbar ── */
@@ -234,8 +234,8 @@
     flex: 1;
     min-width: 160px;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 8px 14px;
     transition: border-color 0.2s ease;
 }
@@ -246,7 +246,7 @@
 
 .tf-field:hover,
 .tf-field:focus-within {
-    border-color: rgba(168, 85, 247, 0.5);
+    border-color: var(--accent-line);
 }
 
 .tf-label {
@@ -396,24 +396,13 @@
     top: 0;
     z-index: 30; /* comfortably above .tradeup-card-right/.tradeup-slot-placeholder:hover's z-index: 20 */
     align-self: flex-end; /* compact button, not a full-width bar */
+    flex-shrink: 0;
     margin-bottom: 32px; /* matches .tradeup-toolbar's padding-bottom on the left */
-    padding: 6px 14px;
-    /* the subtle white tint layered over an opaque var(--bg) - one background declaration, not two, so the second
-       doesn't just override the first; needs to be fully opaque so scrolling cards don't show through beneath it */
-    background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)), var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    background: var(--card); /* solid, so scrolling cards don't show through beneath it */
 }
 
 .tradeup-reset-btn:hover {
-    background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)), var(--bg);
-    border-color: rgba(168, 85, 247, 0.5);
+    background: var(--border);
 }
 
 .tradeup-right {
@@ -428,8 +417,8 @@
 .skin-card.tradeup-slot-placeholder {
     position: relative;
     cursor: default;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1.5px dashed var(--border);
+    background: var(--fill);
+    border: 1px dashed var(--border);
     box-shadow: none;
 }
 
@@ -554,7 +543,7 @@
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     color: var(--text);
     font-size: 0.58rem;
     font-weight: 700;
@@ -597,7 +586,7 @@
     padding: 28px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: var(--radius-l);
     box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
 }
 
@@ -625,15 +614,15 @@
 }
 
 .tradeup-price-popup-close:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--line);
     color: var(--text);
 }
 
 .tradeup-price-popup-input {
     padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     outline: none;
     color: var(--text);
     font-family: inherit;
@@ -642,24 +631,7 @@
 }
 
 .tradeup-price-popup-input:focus {
-    border-color: rgba(168, 85, 247, 0.5);
-}
-
-.tradeup-price-popup-update {
-    padding: 10px 14px;
-    background: rgba(168, 85, 247, 0.15);
-    border: 1px solid rgba(168, 85, 247, 0.4);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.tradeup-price-popup-update:hover {
-    background: rgba(168, 85, 247, 0.28);
+    border-color: var(--accent-line);
 }
 
 /* ── Collection badge + shortened wear-bar, below the image ── */
@@ -679,11 +651,11 @@
     flex-shrink: 0;
     object-fit: contain;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--line);
 }
 
 .tradeup-collection-img--empty {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--fill);
     border: 1px dashed var(--border);
 }
 
@@ -715,8 +687,8 @@
     font-weight: 600;
     white-space: nowrap;
     padding: 5px 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     opacity: 0;
     pointer-events: none;
@@ -791,9 +763,9 @@
     width: 100%;
     margin-top: 10px;
     padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-s);
     outline: none;
     color: var(--text);
     font-family: inherit;
@@ -807,8 +779,8 @@
 }
 
 .tradeup-float-input:focus {
-    border-color: rgba(168, 85, 247, 0.5);
-    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent-line);
+    background: var(--line);
 }
 
 .tradeup-float-input::-webkit-outer-spin-button,
@@ -834,9 +806,9 @@
     width: 28px;
     height: 28px;
     padding: 0;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-s);
     color: var(--text);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
@@ -849,8 +821,8 @@
 
 .tradeup-edit-btn:hover,
 .tradeup-copy-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(168, 85, 247, 0.5);
+    background: var(--line);
+    border-color: var(--accent-line);
 }
 
 .tradeup-delete-btn {
@@ -930,14 +902,6 @@
 }
 
 @media (max-width: 640px) {
-    .tradeup-layout {
-        padding: 28px 16px;
-    }
-
-    .tradeup-title {
-        font-size: 1.7rem;
-    }
-
     .tradeup-toolbar {
         flex-direction: column;
     }

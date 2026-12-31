@@ -211,7 +211,7 @@ export function renderSkinDetail(param) {
                     ${s.description ? `<p class="skin-detail-desc">${descriptionHtml(s.description)}</p>` : ''}
                     ${renderDetailStats(s)}
                     <div id="skinPriceGrid">${PRICE_LOADING}</div>
-                    <a class="csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>
+                    <a class="btn csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>
                     ${renderCrates(s)}
                     </div>
             </div>

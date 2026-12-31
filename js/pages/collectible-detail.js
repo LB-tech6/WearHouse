@@ -204,7 +204,7 @@ export function renderCollectibleDetail(param) {
                     ${slug === 'highlights' ? renderHighlightMeta(item) : ''}
                     ${renderDetailStats(item)}
                     <p class="skin-detail-desc" id="itemLowestPrice">${PRICE_LOADING}</p>
-                    ${csfloatLink ? `<a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+                    ${csfloatLink ? `<a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
                     ${renderCrates(item)}
                 </div>
             </div>

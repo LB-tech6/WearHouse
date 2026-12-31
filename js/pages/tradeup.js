@@ -670,7 +670,7 @@ export function renderTradeup() {
                 </div>
                 <div class="tradeup-divider"></div>
                 <div class="tradeup-right-col">
-                    <button class="tradeup-reset-btn" id="tradeupReset" type="button">Reset TradeUp</button>
+                    <button class="btn tradeup-reset-btn" id="tradeupReset" type="button">Reset TradeUp</button>
                     <div class="tradeup-right" id="tradeup-right"></div>
                     ${outcomes()}
                     <div class="tradeup-possible-outcomes" id="tradeupPossibleOutcomes"></div>
@@ -681,7 +681,7 @@ export function renderTradeup() {
                     <button class="tradeup-price-popup-close" type="button" aria-label="Close">×</button>
                     <label class="tf-label">Custom Price:</label>
                     <input class="tradeup-price-popup-input" id="tradeupPricePopupInput" type="number" min="0" step="0.01" placeholder="Enter price">
-                    <button class="tradeup-price-popup-update" type="button">Update</button>
+                    <button class="btn tradeup-price-popup-update" type="button">Update</button>
                 </div>
             </div>
         </div>

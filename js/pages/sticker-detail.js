@@ -142,7 +142,7 @@ export function renderStickerDetail(param) {
                     ${s.description ? `<p class="skin-detail-desc">${descriptionHtml(s.description)}</p>` : ''}
                     ${renderDetailStats(s)}
                     <p class="skin-detail-desc" id="itemLowestPrice">${PRICE_LOADING}</p>
-                    <a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>
+                    <a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>
                     ${renderCrates(s)}
                 </div>
             </div>

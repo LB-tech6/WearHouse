@@ -104,6 +104,11 @@ function smoothScrollTo(targetY, duration = 600) {
     const distance = targetY - startY;
     const startTime = performance.now();
 
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.scrollTo(0, targetY - 200);
+        return;
+    }
+
     function step(currentTime) {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
@@ -198,7 +203,7 @@ export function renderSkinCard(skins, weapon) {
                         ${s.stattrak ? `<p class="skinCardPriceStattrak">${PRICE_LOADING}</p>` : ''}
                         ${s.souvenir ? `<p class="skinCardPriceSouvenir">${PRICE_LOADING}</p>` : ''}
                     </div>
-                    <a class="csfloat-link" href="https://csfloat.com/search?type=buy_now&def_index=${s.defIndex}&paint_index=${s.paintIndex}" target="_blank" rel="noopener">View on CSFloat</a>
+                    <a class="btn csfloat-link" href="https://csfloat.com/search?type=buy_now&def_index=${s.defIndex}&paint_index=${s.paintIndex}" target="_blank" rel="noopener">View on CSFloat</a>
             </div>
         </div>
     `;
@@ -258,7 +263,7 @@ function renderCrateContentsCard(items, crateName, skins, stickers) {
                         <p class="skinCardPriceNormal">Price Unavailable</p>
                         `}
                     </div>
-                    ${csfloatLink ? `<a class="csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+                    ${csfloatLink ? `<a class="btn csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
                 </div>
         </div>
         `;
@@ -282,7 +287,7 @@ function renderCaseCard(crate, crateId) {
             <div class="skinCardPrices">
                 <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
             </div>` : ''}
-            ${csfloatLink ? `<a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+            ${csfloatLink ? `<a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
         </div>`;
 }
 
@@ -355,7 +360,7 @@ function renderCollectibleItems(items, label) {
                     <div class="skinCardPrices">
                         <p class="skinCardPriceNormal">${PRICE_LOADING}</p>
                     </div>
-                    ${csfloatLink ? `<a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+                    ${csfloatLink ? `<a class="btn csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
             </div>
         `});
     return cards.join('');
@@ -493,7 +498,7 @@ export function renderExplorePage(weapon = null) {
                         ${isCrate && !isGolds ? `<div class="case-hero" id="caseHero"></div>` : ''}
                         <div class="explore-title-row">
                             <h1 class="explore-title">${weapon ? `${isCollectible ? title : isGolds ? `${title} Golds` : isCrate ? title : `${title} Skins`}` : 'Explore Skins'}</h1>
-                            ${weapon && !isCollectible ? `<button class="explore-sort-toggle" id="sortToggleBtn">${sortDescending ? 'Rarest last' : 'Rarest first'}</button>` : ''}
+                            ${weapon && !isCollectible ? `<button class="btn explore-sort-toggle" id="sortToggleBtn">${sortDescending ? 'Rarest last' : 'Rarest first'}</button>` : ''}
                         </div>
                     </div>
                     ${weapon ? `
