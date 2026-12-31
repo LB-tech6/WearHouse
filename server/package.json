@@ -2,6 +2,9 @@
   "name": "wearhouse-price-server",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
