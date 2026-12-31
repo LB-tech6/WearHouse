@@ -110,12 +110,21 @@ app.get('/api/prices', async (req, res) => {
     }
 });
 
+//The biggest number an INTEGER column can hold. Postgres gives an error for anything above it
+const MAX_ID = 2147483647;
+
+//"44" -> 44, and null for anything that isn't a plain whole number Postgres can look up
+function parseId(text) {
+    const id = /^\d+$/.test(text) ? Number(text) : null;
+    return id !== null && id <= MAX_ID ? id : null;
+}
+
 //One skin's full per-market breakdown, fetched only when a detail page opens.
 //  { wearTier: { variant: { market: { price, link } } } }
 app.get('/api/prices/:defIndex-:paintIndex', async (req, res) => {
-    const defIndex = Number(req.params.defIndex);
-    const paintIndex = Number(req.params.paintIndex);
-    if (!Number.isInteger(defIndex) || !Number.isInteger(paintIndex)) {
+    const defIndex = parseId(req.params.defIndex);
+    const paintIndex = parseId(req.params.paintIndex);
+    if (defIndex === null || paintIndex === null) {
         return res.status(400).json({ error: 'Invalid skin id' });
     }
 
