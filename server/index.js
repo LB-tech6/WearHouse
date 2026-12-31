@@ -7,6 +7,7 @@ import fs from 'fs';
 import pg from 'pg';
 import { setupAuth } from './auth.js';
 import { securityHeaders } from './security-headers.js';
+import { apiLimit, authLimit } from './rate-limits.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -30,6 +31,11 @@ const PORT = process.env.PORT || 3001;
 app.disable('x-powered-by'); //no need to advertise what the server runs on
 app.use(securityHeaders());
 
+//Behind the Cloudflare Tunnel every request arrives from the tunnel program, with the visitor's address in a
+//header. This reads the last address in that header, the one Cloudflare adds, so a visitor can't fake it. It also
+//tells the server the visitor is on https, which the login cookie needs.
+app.set('trust proxy', 1);
+
 //gzip every response - the price payloads are highly repetitive JSON and compress ~10:1
 app.use(compression());
 
@@ -38,6 +44,14 @@ app.use('/js', express.static(path.join(ROOT, 'js')));
 app.use('/data', express.static(path.join(ROOT, 'data')));
 app.use('/assets', express.static(path.join(ROOT, 'assets')));
 app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+
+//nothing here may be stored by browsers or Cloudflare unless a route says so - only the price routes do
+app.use(['/api', '/auth'], (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+});
+app.use('/api', apiLimit);
+app.use('/auth', authLimit);
 
 setupAuth(app, pool);
 
@@ -60,6 +74,12 @@ function cs2capLink(provider, itemId) {
     return `https://cs2c.app/r/${provider}/${itemId}`;
 }
 
+//Prices are the same for everyone and only change when a sync runs, so browsers can reuse them for five minutes.
+//After that they ask again, and get a short "not changed" reply instead of the whole list if nothing is new.
+function sendPrices(res, prices) {
+    res.set('Cache-Control', 'public, max-age=300').json(prices);
+}
+
 app.get('/api/prices', async (req, res) => {
     try {
         const { rows } = await pool.query(
@@ -74,7 +94,7 @@ app.get('/api/prices', async (req, res) => {
             cache[key].data[row.wear_tier][row.variant] = Number(row.price); //pg returns NUMERIC as strings
         }
 
-        res.json(cache);
+        sendPrices(res, cache);
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to load prices' });
@@ -110,7 +130,7 @@ app.get('/api/prices/:defIndex-:paintIndex', async (req, res) => {
             };
         }
 
-        res.json(grid);
+        sendPrices(res, grid);
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to load skin prices' });
@@ -125,7 +145,7 @@ app.get('/api/item-prices', async (req, res) => {
         const cache = {};
         for (const row of rows) cache[row.item_id] = { data: Number(row.price) };
 
-        res.json(cache);
+        sendPrices(res, cache);
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to load item prices' });
@@ -148,7 +168,7 @@ app.get('/api/item-prices/:id', async (req, res) => {
             };
         }
 
-        res.json(markets);
+        sendPrices(res, markets);
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to load item prices' });

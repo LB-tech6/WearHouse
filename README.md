@@ -136,4 +136,3 @@ Neither is affiliated with Valve, and neither am I.
 - Inventory page is a stub
 - `price_history` has no retention policy, so at 2M rows a day it will need partitioning or
   rolling old rows into daily aggregates
-- No rate limiting on the public API

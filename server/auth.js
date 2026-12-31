@@ -36,8 +36,6 @@ export function setupAuth(app, pool) {
     //creates the class that stores sessions in postgres
     const PgSession = connectPgSimple(session);
 
-    app.set('trust proxy', 1); //so secure cookies work if this ends up behind a tunnel/proxy
-
     app.use(session({
         store: new PgSession({ pool, tableName: 'session' }), //uses the class to store sessions in postgres
         secret: process.env.SESSION_SECRET,
