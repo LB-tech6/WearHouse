@@ -2,15 +2,97 @@
    Home Page Styles
    ════════════════════════════════════════════════════ */
 
-/* ── Hero ── */
+/* ── Layout ── */
+
+.home {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--page-y) var(--page-x) 64px;
+    animation: fadeIn 0.2s ease;
+}
+
+.home-section {
+    margin-top: 40px;
+}
+
+.home-section-title {
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* room for the cards before they load, so the page doesn't jump */
+.featured-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    min-height: 262px;
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    min-height: 160px;
+}
+
+.collection-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+}
+
+.collection-link:hover {
+    border-color: var(--accent-line);
+}
+
+.collection-link-img {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.collection-link-name {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.collection-link-info {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: var(--text-sec);
+}
+
+/* ── Search area ── */
 
 .hero {
+    position: relative;
+    z-index: 2; /* its menus open over the sections below */
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 28px;
-    width: min(700px, 92vw);
-    margin-top: -60px;
+    gap: 18px;
+    max-width: 790px;
+    margin: 0 auto;
+    padding-top: 12px;
+}
+
+.hero-line {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--text-sec);
 }
 
 .hero-title {
@@ -284,9 +366,25 @@
     }
 }
 
+@media (max-width: 1100px) {
+    .featured-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 640px) {
-    .hero {
-        gap: 20px;
+    .featured-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .collection-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
     }
 
     .search-wrap {
@@ -294,4 +392,3 @@
         padding: 0 6px 0 14px;
     }
 }
-

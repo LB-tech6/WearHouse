@@ -12,13 +12,6 @@ const CHEVRON = `<svg class="cat-chevron" viewBox="0 0 24 24" fill="none">
     <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
-export function syncSearchWidth() {
-    const cats   = document.querySelector('.weapon-cats');
-    const search = document.querySelector('.search-wrap');
-    if (!cats || !search) return;
-    search.style.width = cats.offsetWidth + 'px';
-}
-
 async function populateDropdowns() {
     let weapons;
     let cases;
@@ -44,48 +37,44 @@ async function populateDropdowns() {
             })
             .join('');
     });
-
-    requestAnimationFrame(syncSearchWidth);
 }
 
 export function renderSearchSection() {
     return `
-        <main class="main">
-            <div class="hero">
-                <h1 class="hero-title">Search for any skin in the game!</h1>
-                <div class="search-bar-wrap">
-                    <div class="search-wrap">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none">
-                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
-                        <input class="search-input" type="text"
-                            placeholder="e.g. AK-47 | Redline, AWP | Dragon Lore..."
-                            autocomplete="off" spellcheck="false"/>
-                    </div>
-                    <div class="search-results" id="searchResults"></div>
+        <div class="hero">
+            <h1 class="hero-title">Search for any CS2 skin</h1>
+            <div class="search-bar-wrap">
+                <div class="search-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none">
+                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <input class="search-input" type="text"
+                        placeholder="e.g. AK-47 | Redline, AWP | Dragon Lore..."
+                        autocomplete="off" spellcheck="false"/>
                 </div>
-                <div class="weapon-cats">
-                    <button class="cat-btn cat-btn--all">All</button>
-                    ${['cases','collections','pistols','smgs','rifles','heavy','knives','gloves'].map(id => `
-                        <div class="cat-item" data-cat="${id}">
-                            <button class="cat-btn">
-                                ${id.charAt(0).toUpperCase() + id.slice(1)}
-                                ${CHEVRON}
-                            </button>
-                            <div class="cat-dropdown">
-                                <div class="cat-dropdown-inner" id="drop-${id}"></div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
+                <div class="search-results" id="searchResults"></div>
             </div>
-        </main>
+            <p class="hero-line">Compare prices from <span id="marketCount"></span>marketplaces in one place, and check the odds before you trade up.</p>
+            <div class="weapon-cats">
+                <button class="cat-btn cat-btn--all">All</button>
+                ${['cases','collections','pistols','smgs','rifles','heavy','knives','gloves'].map(id => `
+                    <div class="cat-item" data-cat="${id}">
+                        <button class="cat-btn">
+                            ${id.charAt(0).toUpperCase() + id.slice(1)}
+                            ${CHEVRON}
+                        </button>
+                        <div class="cat-dropdown">
+                            <div class="cat-dropdown-inner" id="drop-${id}"></div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
     `;
 }
 
 export function initSearch() {
-    requestAnimationFrame(syncSearchWidth);
     populateDropdowns();
 
     //precomputes a lowercased searchable string once per item so typing doesn't redo this work on every keystroke
@@ -194,6 +183,3 @@ export function initSearch() {
         window.location.hash = '#/explore/'
     });
 }
-
-
-
