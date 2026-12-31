@@ -44,6 +44,11 @@
     box-sizing: border-box;
 }
 
+/* .btn and others set display, which would show an element again even though it's marked hidden */
+[hidden] {
+    display: none !important;
+}
+
 /* ── Scrollbars ── */
 /* Hidden everywhere - scrolling itself still works exactly as before (wheel, trackpad,
    touch, keyboard, scroll-into-view), only the visual bar is gone. Needs all three:

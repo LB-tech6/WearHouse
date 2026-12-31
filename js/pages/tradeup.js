@@ -191,7 +191,7 @@ function renderTradeupCard(skin, collection, collectionImage) {
             <span class="tradeup-collection-wrap" data-tooltip="${escapeHtml(collection)}">
                 ${collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${escapeHtml(collectionImage)}" alt="${escapeHtml(collection)}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
             </span>
-            <div class="tradeup-wear-bar" data-tooltip="Float range: ${skin.minFloat} – ${skin.maxFloat}">
+            <div class="tradeup-wear-bar" data-tooltip="Float ${skin.minFloat} – ${skin.maxFloat}">
                 <span class="tradeup-wear-marker" style="left: ${skin.minFloat * 100}%"></span>
                 <span class="tradeup-wear-marker" style="left: ${skin.maxFloat * 100}%"></span>
             </div>
@@ -254,7 +254,7 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
                 <span class="tradeup-collection-wrap" data-tooltip="${escapeHtml(collection)}">
                     ${collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${escapeHtml(collectionImage)}" alt="${escapeHtml(collection)}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
                 </span>
-                <div class="tradeup-wear-bar" data-tooltip="Float range: ${skin.minFloat} – ${skin.maxFloat}">
+                <div class="tradeup-wear-bar" data-tooltip="Float ${skin.minFloat} – ${skin.maxFloat}">
                     <span class="tradeup-wear-marker" style="left: ${skin.minFloat * 100}%"></span>
                     <span class="tradeup-wear-marker" style="left: ${skin.maxFloat * 100}%"></span>
                 </div>
@@ -302,6 +302,7 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
     //tapes the already-found skin onto the card so renderSkinOutcomes() (runs on every keystroke/add/delete/copy) can
     //reuse it directly instead of re-running skins.find() across the whole catalog every time
     cardEl._skin = skin;
+    rightGrid.scrollLeft = rightGrid.scrollWidth; //on a small screen these are one row that scrolls sideways
     const applyPrices = prices => {
         cardEl._prices = prices;
         const variant = currentCategory() === 'StatTrak' ? 'stattrak' : 'normal';
@@ -365,6 +366,7 @@ async function updateOutcomes(collections, cases, skins) {
 
     const rightGrid = document.getElementById('tradeup-right');
     const cards = [...rightGrid.querySelectorAll('.tradeup-card-right')];
+    if (cards.length !== (cards[0]?.dataset.rarity === 'Covert' ? 5 : 10)) return clearOutcomes();
 
     const total = cards
         .map(card => card.querySelector('.tradeup-price-pill'))
@@ -405,9 +407,24 @@ async function updateOutcomes(collections, cases, skins) {
     document.getElementById('tradeup-outcomes').outerHTML = outcomes({ cost: total, averageFloat, profitChance, profitability, averageProfit, maxProfit, maxLoss });
 }
 
-function outcomes({ averageFloat = 0, cost = 0, profitChance = 0, profitability = 0, averageProfit = 0, maxProfit = 0, maxLoss = 0 } = {}) {
+//there's nothing to say about a trade-up until it's full
+const NO_OUTCOMES = '<div id="tradeup-outcomes" hidden></div>';
+
+function clearOutcomes() {
+    document.getElementById('tradeup-outcomes').outerHTML = NO_OUTCOMES;
+    document.getElementById('tradeupPossibleOutcomes').innerHTML = '';
+}
+
+//says what to do next, above the skins picked so far
+function progressText(added, needed) {
+    if (!added) return 'Pick 10 skins of the same rarity from the list, or 5 Covert ones for a knife or gloves. Then you\'ll see everything you could get, the odds, and what you\'d make or lose.';
+    if (added < needed) return `${added} of ${needed} added. Add ${needed - added} more to see the odds.`;
+    return `All ${needed} added. Here's what you could get.`;
+}
+
+function outcomes({ averageFloat = 0, cost = 0, profitChance = 0, profitability = 0, averageProfit = 0, maxProfit = 0, maxLoss = 0 }) {
     const profitabilityClass = profitability < 100 ? 'tradeup-outcome-value--negative' : 'tradeup-outcome-value--positive';
-    const averageProfitClass = averageProfit < 0 ? 'tradeup-outcome-value--negative' : 'tradeup-outcome-value--positive';
+    const signClass = amount => (amount < 0 ? 'tradeup-outcome-value--negative' : 'tradeup-outcome-value--positive');
     return `
     <div class="tradeup-outcomes" id="tradeup-outcomes">
         <h2 class="tradeup-outcomes-title">Outcomes</h2>
@@ -430,15 +447,15 @@ function outcomes({ averageFloat = 0, cost = 0, profitChance = 0, profitability 
             </div>
             <div class="tradeup-outcome-stat">
                 <span class="tradeup-outcome-label">Average Profit</span>
-                <span class="tradeup-outcome-value ${averageProfitClass}">${priceSpan(averageProfit)}</span>
+                <span class="tradeup-outcome-value ${signClass(averageProfit)}">${priceSpan(averageProfit)}</span>
             </div>
             <div class="tradeup-outcome-stat">
                 <span class="tradeup-outcome-label">Max Profit</span>
-                <span class="tradeup-outcome-value tradeup-outcome-value--positive">${priceSpan(maxProfit)}</span>
+                <span class="tradeup-outcome-value ${signClass(maxProfit)}">${priceSpan(maxProfit)}</span>
             </div>
             <div class="tradeup-outcome-stat">
                 <span class="tradeup-outcome-label">Max Loss</span>
-                <span class="tradeup-outcome-value tradeup-outcome-value--negative">${priceSpan(maxLoss)}</span>
+                <span class="tradeup-outcome-value ${signClass(maxLoss)}">${priceSpan(maxLoss)}</span>
             </div>
         </div>
     </div>`;
@@ -517,14 +534,16 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
         const linkAttrs = skin.defIndex != null ? `data-def="${skin.defIndex}" data-paint="${skin.paintIndex}"` : '';
         return `
         <div class="skin-card tradeup-outcome-card ${cardClass}" ${linkAttrs}>
-            <div class="profit-per-skin">${profit !== null ? (profit > 0 ? '+' : '') + priceSpan(profit) : ''}</div>
-            <div class="probability-per-skin">${formatProbability(skin.probability)}</div>
+            <div class="tradeup-outcome-top">
+                <span class="probability-per-skin">${formatProbability(skin.probability)}</span>
+                ${profit !== null ? `<span class="profit-per-skin">${(profit > 0 ? '+' : '') + priceSpan(profit)}</span>` : ''}
+            </div>
             ${skin.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(skin.image)}" alt="${escapeHtml(skin.name)}">` : '<div class="skin-img-placeholder"></div>'}
             <div class="tradeup-meta-row">
                 <span class="tradeup-collection-wrap" data-tooltip="${escapeHtml(skin.collection)}">
                     ${skin.collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${escapeHtml(skin.collectionImage)}" alt="${escapeHtml(skin.collection)}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
                 </span>
-                <div class="tradeup-wear-bar" data-tooltip="Float range: ${skin.minFloat} – ${skin.maxFloat}">
+                <div class="tradeup-wear-bar" data-tooltip="Float ${skin.minFloat} – ${skin.maxFloat}">
                     <span class="tradeup-wear-marker" style="left: ${skin.minFloat * 100}%"></span>
                     <span class="tradeup-wear-marker" style="left: ${skin.maxFloat * 100}%"></span>
                 </div>
@@ -648,10 +667,10 @@ export function renderTradeup() {
                             <label class="tf-label" for="tfSearch">Search:</label>
                             <input class="tf-input" id="tfSearch" type="text" placeholder="Enter skin name" autocomplete="off">
                         </div>
-                        ${renderDropdownField('tfRarity', 'Rarity', ['All Rarities', 'Consumer Grade', 'Industrial Grade', 'Mil-Spec Grade', 'Restricted', 'Classified', 'Covert',])}
                         ${renderDropdownField('tfCollection', 'Collection', ['All Collections'], true)}
-                        ${renderDropdownField('tfSort', 'Sort by', ['Cheapest', 'Most Expensive'])}
+                        ${renderDropdownField('tfRarity', 'Rarity', ['All Rarities', 'Consumer Grade', 'Industrial Grade', 'Mil-Spec Grade', 'Restricted', 'Classified', 'Covert',])}
                         ${renderDropdownField('tfCategory', 'Category', ['Normal', 'StatTrak'])}
+                        ${renderDropdownField('tfSort', 'Sort by', ['Cheapest', 'Most Expensive'])}
                     </div>
                     <div class="tradeup-grid" id="tradeupGrid">
                         <p class="explore-loading">Loading…</p>
@@ -660,9 +679,15 @@ export function renderTradeup() {
                 </div>
                 <div class="tradeup-divider"></div>
                 <div class="tradeup-right-col">
-                    <button class="btn tradeup-reset-btn" id="tradeupReset" type="button">Reset TradeUp</button>
+                    <div class="tradeup-progress" id="tradeupProgressBar">
+                        <div>
+                            <h2 class="tradeup-progress-title">Your trade-up</h2>
+                            <p class="tradeup-progress-text" id="tradeupProgress" aria-live="polite">${progressText(0)}</p>
+                        </div>
+                        <button class="btn" id="tradeupReset" type="button" hidden>Reset</button>
+                    </div>
                     <div class="tradeup-right" id="tradeup-right"></div>
-                    ${outcomes()}
+                    ${NO_OUTCOMES}
                     <div class="tradeup-possible-outcomes" id="tradeupPossibleOutcomes"></div>
                 </div>
             </div>
@@ -737,14 +762,23 @@ export function renderTradeup() {
                     const { low, high } = priceRangeFor(skin, prices, variant);
                     applyPrice(cardEl.querySelector('.tradeup-price-low'), low);
                     applyPrice(cardEl.querySelector('.tradeup-price-high'), high);
+                    if (low === null) cardEl.querySelector('.tradeup-price-low').textContent = 'No price yet';
+                    cardEl.querySelector('.tradeup-price-row').classList.toggle('tradeup-price-row--single', low === high);
                 });
             });
         }
 
+        //beside each other the columns scroll on their own, and on a small screen the whole page does
+        const column = grid.closest('.tradeup-left');
+        const pageScrolls = getComputedStyle(column).overflowY === 'visible';
         const observer = new IntersectionObserver(entries => {
-            if (entries[0].isIntersecting) renderNextBatch();
+            if (!entries[0].isIntersecting) return;
+            renderNextBatch();
+            //only a change is reported, so look again in case one batch wasn't enough to fill the screen
+            observer.unobserve(sentinel);
+            if (rendered < currentPool.length) observer.observe(sentinel);
         }, {
-            root: grid.closest('.tradeup-left'), //the left column scrolls independently, not the page
+            root: pageScrolls ? null : column,
             rootMargin: '300px'
         });
 
@@ -796,6 +830,10 @@ export function renderTradeup() {
             } else if (placeholders.length < desired) {
                 rightGrid.insertAdjacentHTML('beforeend', Array(desired - placeholders.length).fill(renderTradeupSlotPlaceholder()).join(''));
             }
+
+            document.getElementById('tradeupProgress').textContent = progressText(realCount, target);
+            document.getElementById('tradeupReset').hidden = realCount === 0;
+            document.getElementById('tradeupProgressBar').classList.toggle('tradeup-progress--started', realCount > 0);
         }
 
         //restores whatever was picked before navigating away to a skin's detail page (see saveTradeupState) -
@@ -827,6 +865,11 @@ export function renderTradeup() {
                 renderTradeupRight(card.dataset.weapon, card.dataset.name, allSkins)
                 if (cardNum === 0) syncRarityLock();
                 syncSlotCount();
+                //on a small screen the results are above the list, so go to them once there are some
+                if (cardNum + 1 === limit && pageScrolls) {
+                    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    rightGrid.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+                }
             }
         })
 
@@ -870,7 +913,8 @@ export function renderTradeup() {
             savedTradeupState = null;
             rightGrid.innerHTML = Array(10).fill(renderTradeupSlotPlaceholder()).join('');
             syncRarityLock();
-            updateOutcomes(collections, cases, skins);
+            syncSlotCount();
+            clearOutcomes();
         });
 
         rightGrid.addEventListener('click', e => {
@@ -901,8 +945,7 @@ export function renderTradeup() {
                     updateOutcomes(collections, cases, skins);
                 } else {
                     //no longer full - reset back to blank instead of leaving the last full-panel result on screen
-                    document.getElementById('tradeup-outcomes').outerHTML = outcomes();
-                    document.getElementById('tradeupPossibleOutcomes').innerHTML = '';
+                    clearOutcomes();
                 }
             }
             if (copyBtn) {

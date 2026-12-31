@@ -1,5 +1,5 @@
-//The trade-up grids drop from five columns to three and then two on small screens. This only reads the CSS: whether
-//anything really scrolls sideways has to be checked in a browser.
+//The possible outcomes drop from five columns to three and then two on small screens, and the picked skins become one
+//row that scrolls by itself. This only reads the CSS: whether the page scrolls sideways has to be checked in a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,10 +21,16 @@ function columnsAt(width, name) {
     return columns;
 }
 
-for (const name of ['.tradeup-right', '.tradeup-possible-outcomes']) {
-    test(`${name} fits small screens`, () => {
-        assert.equal(columnsAt(1280, name).count, 5);
-        assert.deepEqual(columnsAt(768, name), { count: 3, size: 'minmax(0, 1fr)' });
-        assert.deepEqual(columnsAt(390, name), { count: 2, size: 'minmax(0, 1fr)' });
-    });
-}
+test('the possible outcomes fit small screens', () => {
+    assert.equal(columnsAt(1280, '.tradeup-possible-outcomes').count, 5);
+    assert.deepEqual(columnsAt(768, '.tradeup-possible-outcomes'), { count: 3, size: 'minmax(0, 1fr)' });
+    assert.deepEqual(columnsAt(390, '.tradeup-possible-outcomes'), { count: 2, size: 'minmax(0, 1fr)' });
+});
+
+test('the picked skins are a grid on a computer and a sideways row on small screens', () => {
+    assert.deepEqual(columnsAt(1280, '.tradeup-right'), { count: 5, size: 'minmax(0, 1fr)' });
+    const small = css.slice(css.indexOf('@media (max-width: 900px)'), css.indexOf('@media (max-width: 640px)'));
+    const [, row] = small.match(/\.tradeup-right \{([^}]*)\}/);
+    assert.match(row, /display: flex/);
+    assert.match(row, /overflow-x: auto/);
+});
