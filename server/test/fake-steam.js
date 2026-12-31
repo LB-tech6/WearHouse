@@ -1,6 +1,6 @@
 //Loaded into the server before it starts (see login.test.js), so signing in can be tested without a Steam account.
-//It answers the requests the server makes to Steam during a login, and refuses anything else, so a test never
-//reaches the real Steam.
+//It answers the requests the server makes to Steam during a login and lets through ones to this computer, which
+//login-requests.test.js listens for. It refuses anything else, so a test never reaches the real Steam.
 import http from 'node:http';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
@@ -11,7 +11,9 @@ const axios = createRequire(import.meta.url)('axios');
 export const STEAM_ID = '76561190000000002';
 const LOGIN = 'https://steamcommunity.com/openid/login';
 
+const realRequest = axios.getAdapter(axios.defaults.adapter);
 axios.defaults.adapter = async config => {
+    if (new URL(config.url).hostname === '127.0.0.1') return realRequest(config);
     const reply = (data, headers) => ({ data, headers, status: 200, statusText: 'OK', config, request: {} });
     //"where do people sign in?", asked about Steam itself and then about the person who signed in
     if (['https://steamcommunity.com/openid', `https://steamcommunity.com/openid/id/${STEAM_ID}`].includes(config.url)) {
@@ -46,7 +48,7 @@ http.get = (options, callback) => {
 };
 
 //the address Steam sends the browser back to after someone signs in
-export function returnPath(baseUrl, { signature = 'signed-by-fake-steam' } = {}) {
+export function returnPath(baseUrl, { signature = 'signed-by-fake-steam', signedAt = new Date() } = {}) {
     const identity = `https://steamcommunity.com/openid/id/${STEAM_ID}`;
     return '/auth/steam/return?' + new URLSearchParams({
         'openid.ns': 'http://specs.openid.net/auth/2.0',
@@ -55,7 +57,7 @@ export function returnPath(baseUrl, { signature = 'signed-by-fake-steam' } = {})
         'openid.claimed_id': identity,
         'openid.identity': identity,
         'openid.return_to': `${baseUrl}/auth/steam/return`,
-        'openid.response_nonce': `${new Date().toISOString().slice(0, 19)}Z${Math.random()}`,
+        'openid.response_nonce': `${signedAt.toISOString().slice(0, 19)}Z${Math.random()}`,
         'openid.assoc_handle': '1234567890',
         'openid.signed': 'signed,op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle',
         'openid.sig': signature,

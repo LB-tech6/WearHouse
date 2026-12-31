@@ -2,6 +2,7 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import passport from 'passport';
 import { Strategy as SteamStrategy } from 'passport-steam';
+import { ignoreQuery, onlySteamReplies } from './steam-reply.js';
 
 //Steam sends the user back to this origin after they sign in, so it has to match wherever the
 //browser is actually reaching the site - localhost while developing, the Pi's address in the
@@ -57,8 +58,9 @@ export function setupAuth(app, pool) {
     passport.serializeUser((user, done) => done(null, user));
     passport.deserializeUser((user, done) => done(null, user));
 
+    const returnURL = `${BASE_URL}/auth/steam/return`;
     passport.use(new SteamStrategy({
-        returnURL: `${BASE_URL}/auth/steam/return`,
+        returnURL,
         realm: BASE_URL,
         apiKey,
     }, async (identifier, profile, done) => {
@@ -69,9 +71,10 @@ export function setupAuth(app, pool) {
         }
     }));
 
-    app.get('/auth/steam', passport.authenticate('steam'));
+    app.get('/auth/steam', ignoreQuery, passport.authenticate('steam'));
 
     app.get('/auth/steam/return',
+        onlySteamReplies(returnURL),
         passport.authenticate('steam', { failureRedirect: '/?login=failed' }),
         (req, res) => res.redirect('/')
     );

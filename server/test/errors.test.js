@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer } from './start-server.js';
+import { returnPath } from './fake-steam.js';
 
 const FAILURES = [
     ['/api/item-prices/%', 400, 'an address that can\'t be decoded'],
-    ['/auth/steam/return?openid.mode=id_res', 500, 'a made-up reply from Steam'],
+    [returnPath('http://localhost:3001', { signedAt: new Date(0) }), 500, 'a reply from Steam that is too old'],
     ['/api/prices', 500, 'a database that is down'],
 ];
 
