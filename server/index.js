@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import fs from 'fs';
 import pg from 'pg';
 import { setupAuth } from './auth.js';
+import { securityHeaders } from './security-headers.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -26,6 +27,9 @@ pool.on('error', err => console.error('Lost a database connection, will reconnec
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+app.disable('x-powered-by'); //no need to advertise what the server runs on
+app.use(securityHeaders());
 
 //gzip every response - the price payloads are highly repetitive JSON and compress ~10:1
 app.use(compression());
