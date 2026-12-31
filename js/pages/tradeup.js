@@ -4,6 +4,7 @@ import { getCases } from '../api/crates.js';
 import { getPrices } from '../api/prices.js';
 import { priceSpan, applyPrice, toUsd } from '../utils/currency.js';
 import { WEAR_TIERS, wearTiersFor } from '../utils/wear-tiers.js';
+import { escapeHtml } from '../utils/escape.js';
 import {
     computeGoldOutcomes, computeStandardOutcomes, parseRareItemName,
     TradeUpValidationError, GOLD_INPUT_COUNT, STANDARD_INPUT_COUNT, assertOutcomesSumToOne,
@@ -189,16 +190,16 @@ function wireDropdown(fieldEl, onSelect, searchable = false) {
 function renderTradeupCard(skin, collection, collectionImage) {
     const stattrakSuffix = currentCategory() === 'StatTrak' ? ' <sup class="stattrak-badge">StatTrak™</sup>' : '';
     return `
-    <div class="skin-card tradeup-card" data-weapon="${skin.weapon}" data-name="${skin.name}" data-rarity="${skin.rarity.name}" style="background: ${rarityGradient(skin.rarity.color)}">
+    <div class="skin-card tradeup-card" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" style="background: ${escapeHtml(rarityGradient(skin.rarity.color))}">
         <div class="tradeup-price-row">
             <span class="tradeup-price-pill tradeup-price-low">…</span>
             <span class="tradeup-price-sep">–</span>
             <span class="tradeup-price-pill tradeup-price-high">…</span>
         </div>
-        ${skin.image ? `<img class="skin-img" loading="lazy" src="${skin.image}" alt="${skin.weapon} | ${skin.name}">` : '<div class="skin-img-placeholder"></div>'}
+        ${skin.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(skin.image)}" alt="${escapeHtml(skin.weapon)} | ${escapeHtml(skin.name)}">` : '<div class="skin-img-placeholder"></div>'}
         <div class="tradeup-meta-row">
-            <span class="tradeup-collection-wrap" data-tooltip="${collection}">
-                ${collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${collectionImage}" alt="${collection}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
+            <span class="tradeup-collection-wrap" data-tooltip="${escapeHtml(collection)}">
+                ${collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${escapeHtml(collectionImage)}" alt="${escapeHtml(collection)}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
             </span>
             <div class="tradeup-wear-bar" data-tooltip="Float range: ${skin.minFloat} – ${skin.maxFloat}">
                 <span class="tradeup-wear-marker" style="left: ${skin.minFloat * 100}%"></span>
@@ -206,8 +207,8 @@ function renderTradeupCard(skin, collection, collectionImage) {
             </div>
         </div>
         <div class="tradeup-name-col">
-            <span class="skin-weapon">${skin.weapon}</span>
-            <p class="skin-name">${skin.name}${stattrakSuffix}</p>
+            <span class="skin-weapon">${escapeHtml(skin.weapon)}</span>
+            <p class="skin-name">${escapeHtml(skin.name)}${stattrakSuffix}</p>
         </div>
     </div>`;
 }
@@ -254,14 +255,14 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
     if (float === null) float = formatFloat(skin.minFloat + 0.02);
     const stattrakSuffix = currentCategory() === 'StatTrak' ? ' <sup class="stattrak-badge">StatTrak™</sup>' : '';
     const cardHTML = `
-        <div class="skin-card tradeup-card-right" data-weapon="${skin.weapon}" data-name="${skin.name}" data-rarity="${skin.rarity.name}" data-collection="${collection}" style="background: ${rarityGradient(skin.rarity.color)}">
+        <div class="skin-card tradeup-card-right" data-weapon="${escapeHtml(skin.weapon)}" data-name="${escapeHtml(skin.name)}" data-rarity="${escapeHtml(skin.rarity.name)}" data-collection="${escapeHtml(collection)}" style="background: ${escapeHtml(rarityGradient(skin.rarity.color))}">
             <div class="tradeup-price-row">
                 <span class="tradeup-price-pill">…</span>
             </div>
-            ${skin.image ? `<img class="skin-img" loading="lazy" src="${skin.image}" alt="${skin.weapon} | ${skin.name}">` : '<div class="skin-img-placeholder"></div>'}
+            ${skin.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(skin.image)}" alt="${escapeHtml(skin.weapon)} | ${escapeHtml(skin.name)}">` : '<div class="skin-img-placeholder"></div>'}
             <div class="tradeup-meta-row">
-                <span class="tradeup-collection-wrap" data-tooltip="${collection}">
-                    ${collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${collectionImage}" alt="${collection}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
+                <span class="tradeup-collection-wrap" data-tooltip="${escapeHtml(collection)}">
+                    ${collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${escapeHtml(collectionImage)}" alt="${escapeHtml(collection)}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
                 </span>
                 <div class="tradeup-wear-bar" data-tooltip="Float range: ${skin.minFloat} – ${skin.maxFloat}">
                     <span class="tradeup-wear-marker" style="left: ${skin.minFloat * 100}%"></span>
@@ -269,8 +270,8 @@ function renderTradeupRight(weapon, name, skins, float = null, priceData = null)
                 </div>
             </div>
             <div class="tradeup-name-col">
-                <span class="skin-weapon">${skin.weapon}</span>
-                <p class="skin-name">${skin.name}${stattrakSuffix}</p>
+                <span class="skin-weapon">${escapeHtml(skin.weapon)}</span>
+                <p class="skin-name">${escapeHtml(skin.name)}${stattrakSuffix}</p>
             </div>
             <input class="tradeup-float-input" type="number" min="0" max="1" step="0.001" value="${float}">
             <div class="tradeup-card-actions">
@@ -340,7 +341,7 @@ function updateRightPanelForCategory() {
         if (!skin) return;
 
         const nameEl = cardEl.querySelector('.skin-name');
-        if (nameEl) nameEl.innerHTML = `${skin.name}${isStatTrak ? ' <sup class="stattrak-badge">StatTrak™</sup>' : ''}`; //innerHTML, not textContent - <sup> needs to render as an element, not literal text
+        if (nameEl) nameEl.innerHTML = `${escapeHtml(skin.name)}${isStatTrak ? ' <sup class="stattrak-badge">StatTrak™</sup>' : ''}`; //innerHTML, not textContent - <sup> needs to render as an element, not literal text
 
         const float = parseFloat(cardEl.querySelector('.tradeup-float-input')?.value) || 0;
         const value = cheapestPrice(cardEl._prices, tierKeyForFloat(float), variant);
@@ -528,10 +529,10 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
         <div class="skin-card tradeup-outcome-card ${cardClass}" ${linkAttrs}>
             <div class="profit-per-skin">${profit !== null ? (profit > 0 ? '+' : '') + priceSpan(profit) : ''}</div>
             <div class="probability-per-skin">${formatProbability(skin.probability)}</div>
-            ${skin.image ? `<img class="skin-img" loading="lazy" src="${skin.image}" alt="${skin.name}">` : '<div class="skin-img-placeholder"></div>'}
+            ${skin.image ? `<img class="skin-img" loading="lazy" src="${escapeHtml(skin.image)}" alt="${escapeHtml(skin.name)}">` : '<div class="skin-img-placeholder"></div>'}
             <div class="tradeup-meta-row">
-                <span class="tradeup-collection-wrap" data-tooltip="${skin.collection}">
-                    ${skin.collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${skin.collectionImage}" alt="${skin.collection}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
+                <span class="tradeup-collection-wrap" data-tooltip="${escapeHtml(skin.collection)}">
+                    ${skin.collectionImage ? `<img class="tradeup-collection-img" loading="lazy" src="${escapeHtml(skin.collectionImage)}" alt="${escapeHtml(skin.collection)}">` : '<span class="tradeup-collection-img tradeup-collection-img--empty"></span>'}
                 </span>
                 <div class="tradeup-wear-bar" data-tooltip="Float range: ${skin.minFloat} – ${skin.maxFloat}">
                     <span class="tradeup-wear-marker" style="left: ${skin.minFloat * 100}%"></span>
@@ -539,8 +540,8 @@ async function renderSkinOutcomes(collections, cases, skins, total) {
                 </div>
             </div>
             <div class="tradeup-name-col">
-                <p class="tradeup-outcome-weapon">${weapon}</p>
-                <p class="tradeup-outcome-skin">${name ?? ''}  ${skin.phase ? `- ${skin.phase}` : ''}${isStatTrak ? ' <sup class="stattrak-badge">StatTrak™</sup>' : ''}</p>
+                <p class="tradeup-outcome-weapon">${escapeHtml(weapon)}</p>
+                <p class="tradeup-outcome-skin">${escapeHtml(name)}  ${skin.phase ? `- ${escapeHtml(skin.phase)}` : ''}${isStatTrak ? ' <sup class="stattrak-badge">StatTrak™</sup>' : ''}</p>
             </div>
             <p class="tradeup-outcome-float">${tierKeyForFloat(outputFloat)} - ${outputFloat}</p>
             <p class="tradeup-outcome-price">${priceSpan(skin.price)}</p>
@@ -989,7 +990,7 @@ export function renderTradeup() {
                 .map(t => t.collection)
                 .sort((a, b) => a.localeCompare(b));
             collectionList.innerHTML = ['All Collections', ...collectionNames]
-                .map((name, i) => `<button class="custom-select-opt${i === 0 ? ' active' : ''}" data-value="${name}" type="button">${name}</button>`)
+                .map((name, i) => `<button class="custom-select-opt${i === 0 ? ' active' : ''}" data-value="${escapeHtml(name)}" type="button">${escapeHtml(name)}</button>`)
                 .join('');
         }
 

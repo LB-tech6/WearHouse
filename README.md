@@ -83,44 +83,154 @@ node js/utils/tradeup-probability.test.js
 
 ## Running it
 
-You need Node and Postgres.
+**Prices need a paid API.** They come from [CS2Cap](https://cs2c.app), and the sync scripts need a key
+from there. Without one you can still run the whole site: the catalog is already in `data/`, and there
+are some made-up prices to try it with.
+
+You need:
+
+- **Node 22 or newer** (tested on 22, 24 and 26)
+- **Postgres 17 or newer** (the sync login uses a permission that 16 and older don't have)
+
+Run everything below from the top folder of the repo.
+
+### 1. Install Postgres
+
+- **Mac:** install [Postgres.app](https://postgresapp.com), open it and press Initialize. Then run
+  `export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"` so the terminal can
+  find `psql`.
+- **Linux and Raspberry Pi:** `sudo apt install postgresql`, then check `psql --version`. If it's older
+  than 17, add [the official Postgres packages](https://www.postgresql.org/download/linux/) first.
+- **Windows:** use [the installer](https://www.postgresql.org/download/windows/), then add
+  `C:\Program Files\PostgreSQL\17\bin` to your PATH.
+
+### 2. Create the database
+
+Mac:
 
 ```bash
-cd server
-npm install
-cp .env.example .env     # then fill it in
-```
-
-`.env` wants:
-
-- `DATABASE_URL` - Postgres connection string
-- `CS2CAP_API_KEY` - for prices, from cs2c.app
-- `STEAM_API_KEY` - for sign-in, from steamcommunity.com/dev/apikey. Leave it out and the site
-  still works, just without login.
-- `SESSION_SECRET` - any long random string
-- `BASE_URL` - where the browser actually reaches the site. Steam redirects back to it after login,
-  so it has to match.
-
-Then set up the database and pull the data:
-
-```bash
+createdb wearhouse
+psql -d wearhouse -f server/schema-prices.sql
 psql -d wearhouse -f server/schema-auth.sql
 psql -d wearhouse -f server/schema-indexes.sql
 psql -d wearhouse -f server/schema-views.sql
-
-node scripts/sync-catalog.js       # catalog into data/*.json
-node server/sync-skin-prices.js    # prices into Postgres
-node server/sync-item-prices.js
-
-cd server && npm start             # http://localhost:3001
+psql -d wearhouse -f server/schema-roles.sql
 ```
 
+Linux, where the admin is a separate user called `postgres`:
+
+```bash
+sudo -u postgres createdb wearhouse
+for part in prices auth indexes views roles; do
+    sudo -u postgres psql -d wearhouse < server/schema-$part.sql
+done
+```
+
+Windows: the same as Mac, with `-U postgres -h localhost` after each `createdb` and `psql`.
+
+### 3. Install and configure
+
+```bash
+npm install --prefix server
+cp server/.env.example server/.env     # Windows: copy server\.env.example server\.env
+```
+
+Then fill in `server/.env`:
+
+- `DATABASE_URL` - Postgres connection string for the website. Always needed.
+- `SYNC_DATABASE_URL` - Postgres connection string for the sync scripts. Leave it out and they use
+  `DATABASE_URL`.
+- `CS2CAP_API_KEY` - only for the sync scripts, from cs2c.app (paid)
+- `STEAM_API_KEY` - for sign-in, from steamcommunity.com/dev/apikey. Leave it empty and the site
+  still works, just without login.
+- `SESSION_SECRET` - any long random string. Needed if `STEAM_API_KEY` is set.
+- `BASE_URL` - where the browser actually reaches the site. Steam redirects back to it after login,
+  so it has to match. If it starts with `https://`, login only works over https.
+
+This prints a good random value, for the passwords in the next step and for `SESSION_SECRET`:
+
+```bash
+node -e "console.log(crypto.randomBytes(24).toString('hex'))"
+```
+
+### 4. Set the database passwords
+
+`schema-roles.sql` makes two logins, so nothing that runs day to day connects as the Postgres admin:
+
+| Login | Used by | Can do |
+| --- | --- | --- |
+| `wearhouse_web` | the website, in `DATABASE_URL` | read current prices, save users and their sessions |
+| `wearhouse_sync` | the sync scripts, in `SYNC_DATABASE_URL` | add new prices and refresh the current ones |
+
+They start with placeholder passwords that anyone can read in this repo, so change both straight away:
+
+```bash
+psql -d wearhouse -c "\password wearhouse_web"
+psql -d wearhouse -c "\password wearhouse_sync"
+```
+
+On Linux put `sudo -u postgres` in front, and on Windows add `-U postgres -h localhost` as before.
+Then put the same passwords in `server/.env`:
+
+```
+DATABASE_URL=postgres://wearhouse_web:website_password@localhost:5432/wearhouse
+SYNC_DATABASE_URL=postgres://wearhouse_sync:sync_password@localhost:5432/wearhouse
+```
+
+Keep using the admin login for the `schema-*.sql` files. If you ever run `schema-views.sql` again, run
+`schema-roles.sql` after it, because rebuilding the views drops the permissions on them.
+
+### 5. Get some prices
+
+With a CS2Cap key:
+
+```bash
+node server/sync-skin-prices.js
+node server/sync-item-prices.js
+```
+
+Without one, load the made-up prices. They only cover a few items, and shouldn't go in a database that
+has real ones:
+
+```bash
+psql -d wearhouse -f server/test/seed.sql     # Linux: sudo -u postgres psql -d wearhouse < server/test/seed.sql
+```
+
+### 6. Start it
+
+```bash
+npm start --prefix server             # http://localhost:3001
+```
+
+### Keeping it up to date
+
 The price syncs are what you run on a schedule. `sync-skins.bat` and `sync-items.bat` are there for
-Windows Task Scheduler and log to `sync.log`.
+Windows Task Scheduler and log to `sync.log`. On Mac and Linux, `crontab -e` does the same job:
+
+```
+0 6 * * * cd /path/to/wearhouse/server && /usr/bin/node sync-skin-prices.js >> sync.log 2>&1
+```
+
+`node scripts/sync-catalog.js` updates the catalog in `data/` when new skins come out. It needs the
+CS2Cap key too, and you don't need it to get started.
 
 Both sync scripts are rate limited to 40 requests a minute, spaced evenly rather than fired in a
 burst, and back off on a 429 using the `Retry-After` the API sends. A full run is tens of thousands
 of rows, inserted 500 at a time.
+
+### Tests
+
+```bash
+npm test --prefix server
+```
+
+The database tests are skipped unless you give them an empty database called `wearhouse_test`, which they
+wipe each time. They need the admin login:
+
+```bash
+createdb wearhouse_test
+TEST_DATABASE_URL="postgres:///wearhouse_test?host=/tmp" npm test --prefix server
+```
 
 ## Data
 
@@ -135,4 +245,3 @@ Neither is affiliated with Valve, and neither am I.
 - Inventory page is a stub
 - `price_history` has no retention policy, so at 2M rows a day it will need partitioning or
   rolling old rows into daily aggregates
-- No rate limiting on the public API

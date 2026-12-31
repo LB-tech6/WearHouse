@@ -288,15 +288,31 @@
 
 /* ── Responsive ── */
 
-@media (max-width: 640px) {
-    .hero {
-        gap: 20px;
-    }
-
+@media (max-width: 900px) {
     .weapon-cats {
+        position: relative;
         flex-wrap: wrap;
         justify-content: center;
         white-space: normal;
+    }
+
+    /* the menus open across the whole row of buttons - centred under one button, they ran off the screen */
+    .cat-item {
+        position: static;
+    }
+
+    .cat-dropdown,
+    .cat-item:hover .cat-dropdown {
+        top: auto; /* still right under its own button */
+        left: 0;
+        right: 0;
+        transform: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        gap: 20px;
     }
 
     .search-wrap {

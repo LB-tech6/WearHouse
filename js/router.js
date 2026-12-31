@@ -5,6 +5,7 @@ import { renderExplorePage }   from './pages/explore.js';
 import { renderSkinDetail }    from './pages/skin-detail.js';
 import { renderStickerDetail } from './pages/sticker-detail.js';
 import { renderCollectibleDetail } from './pages/collectible-detail.js';
+import { renderNotFound }      from './pages/not-found.js';
 
 const ROUTES = {
     '':               renderHome,
@@ -42,9 +43,15 @@ let forceTop = false;
 
 function navigate() {
     const route  = getRoute();
-    const param  = getRouteParam();
-    const render = ROUTES[route] ?? renderHome;
     const hash   = window.location.hash;
+    //hasOwn, because plain ROUTES[route] also finds things every object has, like "constructor"
+    let render = Object.hasOwn(ROUTES, route) ? ROUTES[route] : renderHome;
+    let param  = null;
+    try {
+        param = getRouteParam();
+    } catch {
+        render = renderNotFound; //decodeURIComponent throws on a broken link like "#/skin/%"
+    }
     const result = render(param);
     updateActiveNav(route);
 

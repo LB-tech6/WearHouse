@@ -4,6 +4,8 @@ import { getItemMarkets } from '../api/prices.js';
 import { getMarkets } from '../api/markets.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
+import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { attachBackButton } from '../components/back-button.js';
 
 //same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
 function darken(hex, factor) {
@@ -35,7 +37,7 @@ function renderDetailStats(item) {
         ${stats.map(s => `
         <div class="detail-stat-item">
             <span class="detail-stat-label">${s.label}</span>
-            <span class="detail-stat-value">${s.value}</span>
+            <span class="detail-stat-value">${escapeHtml(s.value)}</span>
         </div>`).join('')}
     </div>`;
 }
@@ -48,8 +50,8 @@ function renderCrates(item) {
         <div class="detail-crates-row">
             ${item.crates.map(crate => `
             <span class="detail-crate-chip">
-                ${crate.image ? `<img src="${crate.image}" alt="${crate.name}">` : ''}
-                ${crate.name}
+                ${crate.image ? `<img src="${escapeHtml(crate.image)}" alt="${escapeHtml(crate.name)}">` : ''}
+                ${escapeHtml(crate.name)}
             </span>`).join('')}
         </div>
     </div>`;
@@ -59,7 +61,7 @@ function renderHighlightVideo(item) {
     if (!item.video) return '';
     return `
         <div class="highlight-video-wrap">
-            <video class="highlight-video" src="${item.video}" poster="${item.thumbnail ?? item.image ?? ''}" controls></video>
+            <video class="highlight-video" src="${escapeHtml(item.video)}" poster="${escapeHtml(item.thumbnail ?? item.image)}" controls></video>
         </div>
     `;
 }
@@ -70,23 +72,23 @@ function renderHighlightMeta(item) {
         <div class="highlight-meta">
             <div class="highlight-meta-item">
                 <span class="highlight-meta-label">Tournament</span>
-                <span class="highlight-meta-value">${item.tournament_event}</span>
+                <span class="highlight-meta-value">${escapeHtml(item.tournament_event)}</span>
             </div>
             <div class="highlight-meta-item">
                 <span class="highlight-meta-label">Stage</span>
-                <span class="highlight-meta-value">${item.stage}</span>
+                <span class="highlight-meta-value">${escapeHtml(item.stage)}</span>
             </div>
             <div class="highlight-meta-item">
                 <span class="highlight-meta-label">Map</span>
-                <span class="highlight-meta-value">${formatMapName(item.map)}</span>
+                <span class="highlight-meta-value">${escapeHtml(formatMapName(item.map))}</span>
             </div>
             <div class="highlight-meta-item">
                 <span class="highlight-meta-label">Player</span>
-                <span class="highlight-meta-value">${item.tournament_player}</span>
+                <span class="highlight-meta-value">${escapeHtml(item.tournament_player)}</span>
             </div>
             <div class="highlight-meta-item highlight-meta-item--wide">
                 <span class="highlight-meta-label">Teams</span>
-                <span class="highlight-meta-value">${item.team0}<span class="highlight-meta-vs">vs</span>${item.team1}</span>
+                <span class="highlight-meta-value">${escapeHtml(item.team0)}<span class="highlight-meta-vs">vs</span>${escapeHtml(item.team1)}</span>
             </div>
         </div>
     `;
@@ -116,9 +118,9 @@ function renderMarketListings(prices, markets) {
     <div class="market-listings">
         ${entries.map(([key, data]) => {
             const logo = markets[key]?.logo;
-            const inner = `${logo ? `<img src="${logo}" alt="${key}">` : ''}${priceSpan(data.price)}`;
+            const inner = `${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(key)}">` : ''}${priceSpan(data.price)}`;
             return data.link
-                ? `<a class="market-pill" href="${data.link}" target="_blank" rel="noopener">${inner}</a>`
+                ? `<a class="market-pill" href="${escapeHtml(data.link)}" target="_blank" rel="noopener">${inner}</a>`
                 : `<span class="market-pill">${inner}</span>`;
         }).join('')}
     </div>`;
@@ -159,14 +161,13 @@ export function renderCollectibleDetail(param) {
             <p class="explore-loading">Loading…</p>
         </div>
     `;
+    attachBackButton(document.querySelector('.skin-detail-page'));
 
-    const type = COLLECTIBLE_TYPES[slug];
+    const type = Object.hasOwn(COLLECTIBLE_TYPES, slug) ? COLLECTIBLE_TYPES[slug] : null;
     if (!type) {
-        app.innerHTML = `
-            <div class="skin-detail-page">
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
-                <p class="explore-empty">Unknown collectible type.</p>
-            </div>`;
+        document.querySelector('.skin-detail-page').innerHTML = `
+            <button class="explore-back">← Back</button>
+            <p class="explore-empty">Unknown collectible type.</p>`;
         return;
     }
 
@@ -180,7 +181,7 @@ export function renderCollectibleDetail(param) {
 
         if (!item) {
             container.innerHTML = `
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
+                <button class="explore-back">← Back</button>
                 <p class="explore-empty">Item not found.</p>`;
             return;
         }
@@ -188,22 +189,22 @@ export function renderCollectibleDetail(param) {
         const csfloatLink = type.csfloatParam ? `https://csfloat.com/search?type=buy_now&${type.csfloatParam}=${item.defIndex ?? item.def_index}` : null;
 
         container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
-                    <div class="skin-detail-art" style="background: ${rarityGradient(item.rarity?.color ?? '#a855f7')}">
-                        ${item.rarity ? `<span class="skin-rarity">${item.rarity.name}</span>` : ''}
-                        ${item.image ? `<img class="skin-detail-img" src="${item.image}" alt="${item.name}">` : '<div class="skin-img-placeholder"></div>'}
+                    <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(item.rarity?.color ?? '#a855f7'))}">
+                        ${item.rarity ? `<span class="skin-rarity">${escapeHtml(item.rarity.name)}</span>` : ''}
+                        ${item.image ? `<img class="skin-detail-img" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : '<div class="skin-img-placeholder"></div>'}
                     </div>
                     <div id="itemMarketListings">${PRICE_LOADING}</div>
                 </div>
                 <div class="skin-detail-info">
-                    <h1 class="skin-detail-name">${slug === 'agents' ? item.marketHashName : item.name}</h1>
-                    ${item.description ? `<p class="skin-detail-desc">${item.description.replace(/\\n/g, '<br><br>')}</p>` : ''}
+                    <h1 class="skin-detail-name">${escapeHtml(slug === 'agents' ? item.marketHashName : item.name)}</h1>
+                    ${item.description ? `<p class="skin-detail-desc">${descriptionHtml(item.description)}</p>` : ''}
                     ${slug === 'highlights' ? renderHighlightMeta(item) : ''}
                     ${renderDetailStats(item)}
                     <p class="skin-detail-desc" id="itemLowestPrice">${PRICE_LOADING}</p>
-                    ${csfloatLink ? `<a class="csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
+                    ${csfloatLink ? `<a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>` : ''}
                     ${renderCrates(item)}
                 </div>
             </div>
@@ -217,7 +218,7 @@ export function renderCollectibleDetail(param) {
     }).catch(() => {
         const container = document.querySelector('.skin-detail-page');
         if (container) container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <p class="explore-empty">Failed to load item.</p>`;
     });
 }

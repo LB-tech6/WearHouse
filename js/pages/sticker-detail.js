@@ -3,6 +3,8 @@ import { getItemMarkets } from '../api/prices.js';
 import { getMarkets } from '../api/markets.js';
 import { formatSupply, formatDate } from '../utils/format.js';
 import { priceSpan } from '../utils/currency.js';
+import { escapeHtml, descriptionHtml } from '../utils/escape.js';
+import { attachBackButton } from '../components/back-button.js';
 
 //same darken/gradient look the explore skin-cards use, kept in sync by hand since there's no shared module for it yet
 function darken(hex, factor) {
@@ -43,7 +45,7 @@ function renderDetailStats(item) {
         ${stats.map(s => `
         <div class="detail-stat-item">
             <span class="detail-stat-label">${s.label}</span>
-            <span class="detail-stat-value">${s.value}</span>
+            <span class="detail-stat-value">${escapeHtml(s.value)}</span>
         </div>`).join('')}
     </div>`;
 }
@@ -56,8 +58,8 @@ function renderCrates(item) {
         <div class="detail-crates-row">
             ${item.crates.map(crate => `
             <span class="detail-crate-chip">
-                ${crate.image ? `<img src="${crate.image}" alt="${crate.name}">` : ''}
-                ${crate.name}
+                ${crate.image ? `<img src="${escapeHtml(crate.image)}" alt="${escapeHtml(crate.name)}">` : ''}
+                ${escapeHtml(crate.name)}
             </span>`).join('')}
         </div>
     </div>`;
@@ -74,9 +76,9 @@ function renderMarketListings(prices, markets) {
     <div class="market-listings">
         ${entries.map(([key, data]) => {
             const logo = markets[key]?.logo;
-            const inner = `${logo ? `<img src="${logo}" alt="${key}">` : ''}${priceSpan(data.price)}`;
+            const inner = `${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(key)}">` : ''}${priceSpan(data.price)}`;
             return data.link
-                ? `<a class="market-pill" href="${data.link}" target="_blank" rel="noopener">${inner}</a>`
+                ? `<a class="market-pill" href="${escapeHtml(data.link)}" target="_blank" rel="noopener">${inner}</a>`
                 : `<span class="market-pill">${inner}</span>`;
         }).join('')}
     </div>`;
@@ -106,6 +108,7 @@ export function renderStickerDetail(param) {
             <p class="explore-loading">Loading…</p>
         </div>
     `;
+    attachBackButton(document.querySelector('.skin-detail-page'));
 
     //only the catalog record is awaited before rendering - the per-market prices are a separate
     //request that patches itself in afterwards, so the page appears immediately
@@ -117,7 +120,7 @@ export function renderStickerDetail(param) {
 
         if (!s) {
             container.innerHTML = `
-                <button class="explore-back" onclick="window.history.back()">← Back</button>
+                <button class="explore-back">← Back</button>
                 <p class="explore-empty">Sticker not found.</p>`;
             return;
         }
@@ -125,21 +128,21 @@ export function renderStickerDetail(param) {
         const csfloatLink = `https://csfloat.com/search?type=buy_now&sticker_index=${s.defIndex}`;
 
         container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <div class="skin-detail-layout">
                 <div class="skin-detail-media">
-                    <div class="skin-detail-art" style="background: ${rarityGradient(s.rarity.color)}">
-                        <span class="skin-rarity">${s.rarity.name}</span>
-                        ${s.image ? `<img class="skin-detail-img" src="${s.image}" alt="${s.name}">` : '<div class="skin-img-placeholder"></div>'}
+                    <div class="skin-detail-art" style="background: ${escapeHtml(rarityGradient(s.rarity.color))}">
+                        <span class="skin-rarity">${escapeHtml(s.rarity.name)}</span>
+                        ${s.image ? `<img class="skin-detail-img" src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}">` : '<div class="skin-img-placeholder"></div>'}
                     </div>
                     <div id="itemMarketListings">${PRICE_LOADING}</div>
                 </div>
                 <div class="skin-detail-info">
-                    <h1 class="skin-detail-name">${s.name}</h1>
-                    ${s.description ? `<p class="skin-detail-desc">${s.description.replace(/\\n/g, '<br><br>')}</p>` : ''}
+                    <h1 class="skin-detail-name">${escapeHtml(s.name)}</h1>
+                    ${s.description ? `<p class="skin-detail-desc">${descriptionHtml(s.description)}</p>` : ''}
                     ${renderDetailStats(s)}
                     <p class="skin-detail-desc" id="itemLowestPrice">${PRICE_LOADING}</p>
-                    <a class="csfloat-link" href="${csfloatLink}" target="_blank" rel="noopener">View on CSFloat</a>
+                    <a class="csfloat-link" href="${escapeHtml(csfloatLink)}" target="_blank" rel="noopener">View on CSFloat</a>
                     ${renderCrates(s)}
                 </div>
             </div>
@@ -149,7 +152,7 @@ export function renderStickerDetail(param) {
     }).catch(() => {
         const container = document.querySelector('.skin-detail-page');
         if (container) container.innerHTML = `
-            <button class="explore-back" onclick="window.history.back()">← Back</button>
+            <button class="explore-back">← Back</button>
             <p class="explore-empty">Failed to load sticker.</p>`;
     });
 }
