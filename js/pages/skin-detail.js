@@ -12,9 +12,7 @@ import { attachBackButton } from '../components/back-button.js';
 
 const VARIANTS = { normal: 'Normal', stattrak: 'StatTrak™' };
 
-//Field-Tested is the most commonly traded wear, so it's the one to open on. The rest are for skins without it,
-//e.g. most knives only run from Factory New to Minimal Wear
-const TIER_PRIORITY = ['FT', 'FN', 'MW', 'WW', 'BS', NO_WEAR.key];
+const ALL_TIERS = [...WEAR_TIERS, NO_WEAR];
 
 //every marketplace's price for one wear and version, or null if nobody has one
 function pricesFor(grid, tier, variant) {
@@ -25,19 +23,23 @@ function pricesFor(grid, tier, variant) {
 const cheapest = prices => Math.min(...Object.values(prices).map(({ price }) => price));
 
 //Draws the price panel for one version and wear, and again each time a button in it is pressed.
-//If this version has no price in the wanted wear, it shows the first wear that has one.
+//It opens on the price the skin's card shows, which is the lowest Normal one, or StatTrak if there's no Normal.
+//If the version that was picked has no price in the wanted wear, it shows that version's cheapest wear.
 export function showSkinPrices(panel, skin, grid, markets, variant = 'normal', wantedTier = null) {
     const has = (tier, v) => pricesFor(grid, tier, v) !== null;
-    const variants = Object.keys(VARIANTS).filter(v => TIER_PRIORITY.some(tier => has(tier, v)));
+    const variants = Object.keys(VARIANTS).filter(v => ALL_TIERS.some(({ key }) => has(key, v)));
     if (!variants.length) {
         panel.innerHTML = NO_PRICES;
         return;
     }
     if (!variants.includes(variant)) variant = variants[0];
-    const tier = [wantedTier, ...TIER_PRIORITY].find(key => key && has(key, variant));
+    const priceIn = tier => cheapest(pricesFor(grid, tier, variant));
+    const tier = wantedTier && has(wantedTier, variant)
+        ? wantedTier
+        : ALL_TIERS.map(({ key }) => key).filter(key => has(key, variant)).reduce((best, key) => (priceIn(key) < priceIn(best) ? key : best));
 
     const reachable = wearTiersFor(skin);
-    const tiers = [...WEAR_TIERS, NO_WEAR].filter(t => reachable.includes(t) || variants.some(v => has(t.key, v)));
+    const tiers = ALL_TIERS.filter(t => reachable.includes(t) || variants.some(v => has(t.key, v)));
     const prices = pricesFor(grid, tier, variant);
     const count = Object.keys(prices).length;
 
