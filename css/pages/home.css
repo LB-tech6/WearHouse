@@ -2,19 +2,112 @@
    Home Page Styles
    ════════════════════════════════════════════════════ */
 
-/* ── Hero ── */
+/* ── Layout ── */
+
+.home {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--page-y) var(--page-x) 64px;
+    animation: fadeIn 0.2s ease;
+}
+
+.home-section {
+    margin-top: 40px;
+}
+
+/* a title, with something small on the right */
+.home-section-head,
+.price-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+}
+
+.home-section-title {
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* room for the cards before they load, so the page doesn't jump */
+.featured-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    min-height: 262px;
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    min-height: 160px;
+}
+
+.collection-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+}
+
+.collection-link:hover {
+    border-color: var(--accent-line);
+}
+
+.collection-link-img {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.collection-link-name {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.collection-link-info {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: var(--text-sec);
+}
+
+/* ── Search area ── */
 
 .hero {
+    position: relative;
+    z-index: 2; /* its menus open over the sections below */
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 28px;
-    width: min(700px, 92vw);
-    margin-top: -60px;
+    gap: 18px;
+    max-width: 790px;
+    margin: 0 auto;
+    padding-top: 12px;
+}
+
+.hero-line {
+    margin-top: -8px; /* belongs to the title above it */
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--text-sec);
 }
 
 .hero-title {
-    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-size: var(--title);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
@@ -31,16 +124,16 @@
     width: 100%;
     height: 58px;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 0 8px 0 20px;
     gap: 12px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-wrap:focus-within {
-    border-color: rgba(168, 85, 247, 0.55);
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-tint);
 }
 
 .search-icon {
@@ -62,36 +155,6 @@
     caret-color: var(--accent);
 }
 
-.search-input::placeholder {
-    color: #4B3A6E;
-}
-
-.search-btn {
-    flex-shrink: 0;
-    height: 42px;
-    padding: 0 24px;
-    background: var(--accent);
-    color: var(--text);
-    border: none;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: box-shadow 0.2s ease, transform 0.15s ease;
-}
-
-.search-btn:hover {
-    box-shadow: 0 4px 20px rgba(168, 85, 247, 0.5);
-    transform: translateY(-1px);
-}
-
-.search-btn:active {
-    transform: translateY(0);
-    box-shadow: none;
-    transition-duration: 0.07s;
-}
-
 /* ── Search Results Dropdown ── */
 
 .search-bar-wrap {
@@ -109,8 +172,8 @@
     margin-top: 8px;
     z-index: 100;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 6px 0;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
     max-height: 320px;
@@ -136,14 +199,14 @@
     padding: 7px 16px;
     color: var(--text-sec);
     font-size: 0.84rem;
-    font-weight: 400;
-    cursor: pointer;
+    text-decoration: none;
+    outline-offset: -2px;
     transition: color 0.15s ease, background 0.15s ease;
 }
 
 .search-result:hover {
     color: var(--text);
-    background: rgba(168, 85, 247, 0.08);
+    background: var(--accent-tint);
 }
 
 .search-result-img {
@@ -156,7 +219,7 @@
 
 .search-result-img--empty {
     display: inline-block;
-    background: rgba(168, 85, 247, 0.06);
+    background: var(--accent-tint);
 }
 
 /* ── Weapon Categories ── */
@@ -174,12 +237,13 @@
     gap: 5px;
     background: none;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-s);
     color: var(--text-sec);
     font-family: inherit;
     font-size: 0.82rem;
     font-weight: 500;
     padding: 6px 14px;
+    text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
     transition: color 0.18s ease, background 0.18s ease;
@@ -187,23 +251,25 @@
 
 .cat-btn--all {
     color: var(--text);
-    background: rgba(168, 85, 247, 0.1);
+    background: var(--accent-tint);
 }
 
 .cat-btn--all:hover {
-    background: rgba(168, 85, 247, 0.18);
+    background: var(--accent-soft);
 }
 
 .cat-item {
     position: relative;
 }
 
-.cat-item:hover .cat-btn {
+.cat-item:hover .cat-btn,
+.cat-item.open .cat-btn {
     color: var(--text);
-    background: rgba(168, 85, 247, 0.1);
+    background: var(--accent-tint);
 }
 
-.cat-item:hover .cat-chevron {
+.cat-item:hover .cat-chevron,
+.cat-item.open .cat-chevron {
     transform: rotate(180deg);
 }
 
@@ -224,21 +290,32 @@
     padding-top: 8px;
     z-index: 150;
     opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    visibility: hidden;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
     min-width: 170px;
 }
 
-.cat-item:hover .cat-dropdown {
+.cat-item.open .cat-dropdown {
     opacity: 1;
-    pointer-events: all;
+    visibility: visible;
     transform: translateX(-50%) translateY(0);
+    transition-delay: 0s;
+}
+
+/* only with a mouse: a touch screen counts the last thing tapped as hovered, so a second tap couldn't close it */
+@media (hover: hover) {
+    .cat-item:hover .cat-dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+        transition-delay: 0s;
+    }
 }
 
 .cat-dropdown-inner {
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 6px 0;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
     max-height: 280px;
@@ -251,14 +328,10 @@
     gap: 8px;
     width: 100%;
     padding: 7px 16px;
-    background: none;
-    border: none;
     color: var(--text-sec);
-    font-family: inherit;
     font-size: 0.84rem;
-    font-weight: 400;
-    text-align: left;
-    cursor: pointer;
+    text-decoration: none;
+    outline-offset: -2px;
     white-space: nowrap;
     transition: color 0.15s ease, background 0.15s ease, padding-left 0.15s ease;
 }
@@ -275,14 +348,14 @@
     display: inline-block;
     width: 36px;
     height: 24px;
-    background: rgba(168, 85, 247, 0.06);
+    background: var(--accent-tint);
     border-radius: 3px;
     flex-shrink: 0;
 }
 
 .cat-weapon:hover {
     color: var(--text);
-    background: rgba(168, 85, 247, 0.08);
+    background: var(--accent-tint);
     padding-left: 20px;
 }
 
@@ -302,7 +375,8 @@
     }
 
     .cat-dropdown,
-    .cat-item:hover .cat-dropdown {
+    .cat-item:hover .cat-dropdown,
+    .cat-item.open .cat-dropdown {
         top: auto; /* still right under its own button */
         left: 0;
         right: 0;
@@ -310,9 +384,25 @@
     }
 }
 
+@media (max-width: 1100px) {
+    .featured-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 640px) {
-    .hero {
-        gap: 20px;
+    .featured-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .collection-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
     }
 
     .search-wrap {
@@ -320,15 +410,7 @@
         padding: 0 6px 0 14px;
     }
 
-    .search-btn {
-        padding: 0 16px;
-        font-size: 0.85rem;
-    }
-}
-
-@media (max-width: 420px) {
-    .search-btn {
-        padding: 0 14px;
-        font-size: 0.8rem;
+    .search-input {
+        font-size: 1rem; /* smaller, and iPhones zoom in when you tap it */
     }
 }

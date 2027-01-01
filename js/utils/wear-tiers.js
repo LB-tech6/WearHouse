@@ -10,3 +10,6 @@ export const WEAR_TIERS = [
 export function wearTiersFor(s) {
     return WEAR_TIERS.filter(t => s.minFloat < t.max && s.maxFloat > t.min);
 }
+
+//Knives without a finish have no float range. CS2Cap lists their prices under this one name instead of a wear.
+export const NO_WEAR = { key: 'Not Painted', label: 'Vanilla' };

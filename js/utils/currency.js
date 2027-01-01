@@ -55,9 +55,17 @@ export function toUsd(amount, code = getCurrency()) {
     return amount / rateFor(code);
 }
 
+//Every kind of dollar keeps the same sign wherever the visitor is, so two of them can't be mixed up. Left to the
+//browser, US dollars are "US$" in Britain, and Canadian dollars are a plain "$" in Canada.
+const DOLLAR_SIGNS = { USD: '$', CAD: 'CA$', AUD: 'A$', SGD: 'S$' };
+
 export function formatPrice(usd) {
     const code = getCurrency();
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(convert(usd, code));
+    const sign = DOLLAR_SIGNS[code];
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code, currencyDisplay: sign ? 'narrowSymbol' : 'symbol' })
+        .formatToParts(convert(usd, code))
+        .map(part => (sign && part.type === 'currency' ? sign : part.value))
+        .join('');
 }
 
 //wraps a formatted price in a span carrying its raw USD value, so the currencychange listener below can

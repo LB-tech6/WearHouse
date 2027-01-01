@@ -11,10 +11,6 @@ export async function getMe() {
     return _me;
 }
 
-export function loginUrl() {
-    return '/auth/steam';
-}
-
 export async function logout() {
     await fetch('/auth/logout', { method: 'POST', credentials: 'include' });
     _me = null;

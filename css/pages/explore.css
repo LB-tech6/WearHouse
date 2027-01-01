@@ -5,15 +5,15 @@
 .explore-layout {
     display: flex;
     align-items: flex-start;
-    gap: 28px;
-    max-width: min(95vw, 2080px);
+    gap: 32px;
+    max-width: 1680px;
     margin: 0 auto;
-    width: 100%;
+    padding: 0 var(--page-x);
 }
 
 .explore-main {
-    min-height: calc(100vh - 68px);
-    padding: 48px 40px;
+    min-height: calc(100vh - var(--header));
+    padding: var(--page-y) 0;
     width: 100%;
     min-width: 0; /* lets the flex child shrink below its content's natural width instead of overflowing */
     animation: fadeIn 0.2s ease;
@@ -21,37 +21,29 @@
 
 .category-sidebar {
     position: sticky;
-    top: 120px; /* clears the 68px header plus a bit of breathing room */
+    top: calc(var(--header) + var(--page-y));
+    margin-top: var(--page-y);
     display: flex;
     flex-direction: column;
     gap: 10px;
     flex-shrink: 0;
-    width: 285px;
-    max-height: calc(100vh - 120px - 24px); /* bounds the whole sidebar to the viewport; the button list below is what actually scrolls within this */
+    width: 240px;
+    max-height: calc(100vh - var(--header) - 2 * var(--page-y)); /* bounds the whole sidebar to the viewport; the button list below is what actually scrolls within this */
 }
 
 .categoryTitle {
-    font-size: 2.2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 1.1rem;
+    font-weight: 700;
     color: var(--text);
-    margin: 0 0 8px;
     flex-shrink: 0; /* stays full-size - only .category-sidebar-list should shrink/scroll */
 }
 
 .category-sidebar-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 2px;
     min-height: 0; /* lets this flex child actually shrink below its content height instead of forcing the sidebar taller than max-height */
     overflow-y: auto;
-    overflow-x: hidden; /* buttons scale up on hover past the column width - don't let that make the sidebar scroll sideways */
-    /* bleeds this list 24px past the sidebar on ALL FOUR sides so the clip line sits outside the hover-scaled
-       button and its drop shadow, not flush against them; the matching padding shifts content back in, so the
-       buttons still render at the sidebar's width and in the same place. Top/bottom matter as much as the sides:
-       overflow-y clips those edges too, which sliced the shadow off the first and last button in the list. */
-    margin: -24px;
-    padding: 24px;
 }
 
 .sideBarSearch-wrap {
@@ -59,31 +51,27 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 42px;
+    height: 40px;
     flex-shrink: 0; /* stays full-size - only .category-sidebar-list should shrink/scroll */
     padding: 0 14px;
-    background: rgba(168, 85, 247, 0.08);
-    border: 1.5px solid rgba(168, 85, 247, 0.3);
-    border-radius: 10px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    transition: border-color 0.2s ease;
 }
 
 .sideBarSearch-wrap:hover {
-    border-color: rgba(168, 85, 247, 0.45);
+    border-color: var(--accent-line);
 }
 
 .sideBarSearch-wrap:focus-within {
-    border-color: rgba(168, 85, 247, 0.65);
-    background: rgba(168, 85, 247, 0.12);
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12);
+    border-color: var(--accent);
 }
 
-/* the grid filter in .explore-header (crate contents, one weapon's skins, one collectible type) - reuses
-   .sideBarSearch-wrap's chrome, just capped in width so it doesn't stretch the full grid on a wide screen,
-   and spaced off the hero/title row above it */
+/* filters the grid below it - the same box as the sidebar's search, next to the page title */
 .grid-search-wrap {
-    max-width: 420px;
-    margin-top: 20px;
+    flex: 0 1 320px;
+    min-width: 0;
 }
 
 .sideBarSearch-icon {
@@ -106,39 +94,33 @@
     caret-color: var(--accent);
 }
 
-.sideBarSearch::placeholder {
-    color: #4B3A6E;
-}
-
 .category-sidebar-btn {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 20px;
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    border-radius: var(--radius-s);
+    padding: 11px 14px;
     text-align: left;
     font-family: inherit;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 500;
     color: var(--text-sec);
     cursor: pointer;
-    transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    outline-offset: -2px; /* the list clips anything outside it */
+    transition: color 0.2s ease, background 0.2s ease;
 }
 
 .category-sidebar-btn:hover {
-    border-color: rgba(168, 85, 247, 0.45);
     color: var(--text);
-    transform: scale(1.1);
-    /* negative spread pulls the shadow back in before it's blurred, so the whole hover state fits inside the
-       24px bleed above; the extra alpha keeps it reading as strongly as the wider, lighter version did */
-    box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    background: var(--accent-soft);
 }
 
 .explore-header {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
 }
 
 .explore-title {
-    font-size: 3rem;
+    font-size: var(--title);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
@@ -146,45 +128,43 @@
 
 .explore-title-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 16px;
     flex: 1;
+    min-width: 0;
+}
+
+.explore-tools {
+    display: flex;
+    min-width: 0;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
 }
 
 .explore-hero-row {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
 }
 
 .case-hero {
     flex-shrink: 0;
-    width: 260px;
+    width: 200px;
 }
 
 .case-hero-card {
-    position: relative;
-    overflow: hidden;
-    background: var(--card);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
-    padding: 20px 18px 16px;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 2px 8px rgba(0, 0, 0, 0.35),
-        0 20px 40px -24px rgba(0, 0, 0, 0.7);
+    padding: 14px;
 }
 
 .case-hero-img {
-    position: relative;
-    z-index: 1;
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 110px;
     object-fit: contain;
-    margin-bottom: 14px;
-    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+    margin-bottom: 8px;
 }
 
 /* ── Back Button ── */
@@ -210,27 +190,7 @@
 }
 
 .explore-sort-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     flex-shrink: 0;
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    color: var(--text-sec);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-    padding: 8px 16px;
-    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.explore-sort-toggle:hover {
-    color: var(--accent);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--accent);
-    transform: scale(1.08);
 }
 
 /* ── Weapon Categories ── */
@@ -239,6 +199,18 @@
     display: flex;
     flex-direction: column;
     gap: 36px;
+}
+
+/* where a section stops when a category button jumps to it */
+.weapon-categories > section {
+    scroll-margin-top: calc(var(--header) + var(--page-y));
+}
+
+/* only shown on phones, where the long lists start with twelve */
+.weapon-grid-more {
+    display: none;
+    width: 100%;
+    margin-top: 12px;
 }
 
 .weapon-category-title {
@@ -261,35 +233,32 @@
     align-items: flex-start;
     gap: 6px;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 22px 20px;
-    cursor: pointer;
-    font-family: inherit;
-    text-align: left;
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .weapon-card:hover {
-    border-color: rgba(168, 85, 247, 0.45);
-    transform: translateY(-2px) scale(1.06);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    border-color: var(--accent-line);
+    transform: translateY(-2px);
 }
 
 .weapon-card-img {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: var(--radius-s);
     margin-bottom: 4px;
 }
 
 .weapon-card-img--empty {
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 6px;
-    background: rgba(168, 85, 247, 0.05);
-    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-s);
+    background: var(--accent-tint);
+    border: 1px dashed var(--border);
     margin-bottom: 4px;
 }
 
@@ -300,10 +269,10 @@
     grid-template-columns: repeat(4, 1fr);
     grid-auto-rows: 1fr;
     gap: 2px;
-    border-radius: 6px;
+    border-radius: var(--radius-s);
     overflow: hidden;
     margin-bottom: 4px;
-    background: rgba(168, 85, 247, 0.05);
+    background: var(--accent-tint);
 }
 
 /* golds card: the mosaic fills the whole button edge-to-edge instead of sitting in a boxed-off image area */
@@ -326,7 +295,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(10, 7, 20, 0) 45%, rgba(10, 7, 20, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(15, 10, 26, 0) 40%, rgba(15, 10, 26, 0.95) 80%);
     pointer-events: none;
 }
 
@@ -362,242 +331,119 @@
 /* ── Skin Grid ── */
 
 .skin-grid {
-    container-type: inline-size; /* lets the grid's own track-width formula below respond to its real available
-                                    width (sidebar included/excluded) instead of raw viewport width */
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 24cqi, 270px), 1fr));
-    gap: clamp(10px, 3cqi, 24px);
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+/* the rarity is a thin line along the top and a faint glow behind the picture. --rarity is set on each item */
+.skin-card,
+.case-hero-card,
+.skin-detail-art,
+.weapon-card--mosaic {
+    --rarity: var(--accent);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 80% 55% at 50% 35%, color-mix(in srgb, var(--rarity) 20%, transparent), transparent),
+        var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--rarity);
+    border-radius: var(--radius);
 }
 
 .skin-card {
-    container-type: inline-size; /* each card scales its own contents off its actual rendered width, see the
-                                     "Skin Grid Card - Fluid Scaling" rules further down */
-    position: relative;
-    overflow: hidden;
-    background: var(--card);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
-    padding: 20px 18px 16px;
-    cursor: pointer;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 2px 8px rgba(0, 0, 0, 0.35),
-        0 20px 40px -24px rgba(0, 0, 0, 0.7);
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.28s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 14px;
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-/* scrim: darkens the lower half so text/badges stay legible over bright rarity glows */
-.skin-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(10, 7, 20, 0) 32%, rgba(10, 7, 20, 0.6) 100%);
-    pointer-events: none;
-}
-
-/* sheen: faint top-left glass highlight for a frosted-glass feel */
-.skin-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 32%);
-    pointer-events: none;
-}
-
-.skin-card:hover {
-    transform: translateY(-6px) scale(1.02);
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 4px 14px rgba(0, 0, 0, 0.4),
-        0 32px 60px -24px rgba(0, 0, 0, 0.8),
-        0 0 0 1px rgba(168, 85, 247, 0.4),
-        0 0 40px rgba(168, 85, 247, 0.22);
+a.skin-card:hover,
+button.skin-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--rarity);
 }
 
 .skin-rarity {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 2;
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text);
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--rarity) 55%, white);
 }
 
-.skin-img {
-    position: relative;
-    z-index: 1;
+.skin-img,
+.skin-img-placeholder {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 8 / 5;
     object-fit: contain;
-    margin-top: 16px;
-    margin-bottom: 14px;
-    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.skin-card:hover .skin-img {
-    transform: scale(1.06);
+    margin: 4px 0 8px;
 }
 
 .skin-img-placeholder {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    border-radius: 10px;
-    margin-top: 34px;
-    margin-bottom: 14px;
-    background: rgba(168, 85, 247, 0.05);
-    border: 1.5px dashed var(--border);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-s);
 }
 
 .skin-weapon {
-    position: relative;
-    z-index: 1;
     display: block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent-light);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-sec);
 }
 
 .skin-name {
-    position: relative;
-    z-index: 1;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.3;
     color: var(--text);
-    margin: 0;
 }
 
-.skin-badges {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 6px;
-    margin-top: 10px;
-}
-
-.skin-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-.skin-badge--normal {
-    color: var(--text-sec);
-}
-
-.skin-badge--stattrak {
-    color: #e07b39;
-    background: rgba(224, 123, 57, 0.12);
-    border-color: rgba(224, 123, 57, 0.35);
-}
-
-.skin-badge--souvenir {
-    color: #ffd700;
-    background: rgba(255, 215, 0, 0.12);
-    border-color: rgba(255, 215, 0, 0.35);
-}
-
-.skinCardSpecialContainer {
-    position: relative;
-    z-index: 1;
-    border-radius: 14px;
-    background: rgba(0, 0, 0, 0.16);
-    padding: 12px 14px;
-    margin-top: 12px;
-}
-
-.skinCardPrices {
+/* sits at the bottom of the card, so prices line up along a row whatever the length of the names */
+.skin-card-prices {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.skinCardPrices p {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-left: 3px solid var(--text-sec);
-    border-radius: 8px;
-    padding: 6px 14px;
-    font-family: 'SF Mono', 'Cascadia Code', Consolas, 'Roboto Mono', monospace;
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    justify-content: flex-end;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 10px;
+    min-height: 34px;
     font-variant-numeric: tabular-nums;
+}
+
+.skin-card-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.skin-card-price-stattrak {
+    min-height: 1.3em; /* keeps its line when empty, so the main prices line up along a row */
+    line-height: 1.3;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--stattrak);
+}
+
+.skin-card-price:empty {
+    display: none;
+}
+
+.skin-card-price-label {
+    font-size: 0.8rem;
+    font-weight: 500;
     color: var(--text-sec);
-    margin: 0;
-    transition: background-color 0.2s ease;
 }
 
-.skinCardPrices p:hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.skinCardPrices .skinCardPriceStattrak {
-    color: #e07b39;
-    border-left-color: #e07b39;
-}
-
-.skinCardPrices .skinCardPriceSouvenir {
-    color: #ffd700;
-    border-left-color: #ffd700;
-}
-
-.skinCardPrices .skinCardPriceNormal {
-    color: var(--text-sec);
-    border-left-color: var(--text-sec);
+.skin-card-price-stattrak .skin-card-price-label {
+    color: inherit;
 }
 
 .csfloat-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
     margin-top: 10px;
-    background: rgba(168, 85, 247, 0.12);
-    border: 1px solid rgba(168, 85, 247, 0.35);
-    border-radius: 8px;
-    padding: 7px 14px;
-    color: var(--accent-light);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.csfloat-link:hover {
-    background: rgba(168, 85, 247, 0.22);
-    border-color: var(--accent);
 }
 
 /* ── Wear Bar ── */
@@ -606,9 +452,9 @@
 .wear-bar {
     position: relative;
     z-index: 1;
-    height: 7px;
+    height: 5px;
     border-radius: 999px;
-    margin: 6px 3px 16px;
+    margin: 14px 2px 0;
     cursor: default;
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
     background: linear-gradient(
@@ -626,9 +472,9 @@
     top: -6px;
     width: 0;
     height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 7px solid var(--text);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid var(--text);
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
     transform: translateX(-50%);
 }
@@ -643,12 +489,12 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: var(--text);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
     padding: 5px 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     opacity: 0;
     pointer-events: none;
@@ -680,90 +526,6 @@
     transform: translateX(-50%) translateY(-6px);
 }
 
-/* ── Skin Grid Card - Fluid Scaling ──
-   Scoped to .skin-grid .skin-card (not the bare .skin-card/.skin-rarity/etc. rules above, which are shared with
-   the tradeup, skin-detail, sticker-detail and collectible-detail pages) so only the explore grid's cards scale
-   continuously with their own rendered width - both the card and everything inside it - instead of jumping
-   between fixed sizes at breakpoints. cqi = 1% of .skin-card's own inline size (see container-type above), so
-   this tracks the card's real width even when it changes without the grid's column count changing. */
-
-.skin-grid .skin-card {
-    border-radius: clamp(14px, 9cqi, 24px);
-    padding: clamp(12px, 9cqi, 24px) clamp(11px, 8cqi, 22px) clamp(10px, 7cqi, 19px);
-}
-
-.skin-grid .skin-rarity {
-    top: clamp(9px, 6.4cqi, 17px);
-    left: clamp(9px, 6.4cqi, 17px);
-    font-size: clamp(0.5rem, 4.8cqi, 0.8rem);
-    padding: clamp(3px, 1.8cqi, 5px) clamp(7px, 4.5cqi, 12px);
-}
-
-.skin-grid .skin-img {
-    margin-top: clamp(8px, 7.3cqi, 19px);
-    margin-bottom: clamp(8px, 6.4cqi, 17px);
-}
-
-.skin-grid .skin-img-placeholder {
-    margin-top: clamp(16px, 15cqi, 40px);
-    margin-bottom: clamp(8px, 6.4cqi, 17px);
-}
-
-.skin-grid .wear-bar {
-    height: clamp(4px, 3.2cqi, 8px);
-    margin: clamp(4px, 2.7cqi, 7px) clamp(2px, 1.4cqi, 4px) clamp(10px, 7.3cqi, 19px);
-}
-
-.skin-grid .wear-bar-marker {
-    top: clamp(-8px, -3.2cqi, -4px);
-    border-left-width: clamp(3px, 2.3cqi, 6px);
-    border-right-width: clamp(3px, 2.3cqi, 6px);
-    border-top-width: clamp(4px, 3.2cqi, 8px);
-}
-
-.skin-grid .skin-weapon {
-    font-size: clamp(0.56rem, 5.2cqi, 0.86rem);
-    margin-bottom: clamp(3px, 1.8cqi, 5px);
-}
-
-.skin-grid .skin-name {
-    font-size: clamp(0.78rem, 7.6cqi, 1.25rem);
-}
-
-.skin-grid .skin-badges {
-    flex-wrap: wrap;
-    gap: clamp(4px, 2.7cqi, 7px);
-    margin-top: clamp(6px, 4.5cqi, 12px);
-}
-
-.skin-grid .skin-badge {
-    padding: clamp(2px, 1.4cqi, 4px) clamp(6px, 3.6cqi, 10px);
-    font-size: clamp(0.5rem, 4.4cqi, 0.72rem);
-}
-
-.skin-grid .skinCardSpecialContainer {
-    border-radius: clamp(10px, 6.4cqi, 17px);
-    padding: clamp(8px, 5.5cqi, 14px) clamp(9px, 6.4cqi, 17px);
-    margin-top: clamp(8px, 5.5cqi, 14px);
-}
-
-.skin-grid .skinCardPrices {
-    gap: clamp(5px, 3.6cqi, 10px);
-    margin-top: clamp(6px, 4.5cqi, 12px);
-}
-
-.skin-grid .skinCardPrices p {
-    padding: clamp(4px, 2.7cqi, 7px) clamp(8px, 6.4cqi, 17px);
-    font-size: clamp(0.65rem, 6.2cqi, 1rem);
-    border-left-width: clamp(2px, 1.4cqi, 4px);
-}
-
-.skin-grid .csfloat-link {
-    margin-top: clamp(6px, 4.5cqi, 12px);
-    padding: clamp(4px, 3.2cqi, 8px) clamp(8px, 6.4cqi, 17px);
-    font-size: clamp(0.65rem, 6.2cqi, 1rem);
-}
-
 /* ── States ── */
 
 .explore-empty,
@@ -785,75 +547,146 @@
     .explore-hero-row {
         flex-wrap: wrap;
     }
-
-    .case-hero {
-        width: 220px;
-    }
 }
 
-/* header wraps onto multiple rows below this width (see Mainstyle.css), so the sidebar's sticky offset
-   needs to clear its taller height or the sidebar sticks too early and ends up hidden behind it */
+/* the sidebar becomes a search box and one row of buttons that scrolls sideways */
 @media (max-width: 860px) {
+    .explore-layout--categories {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding-top: var(--page-y);
+        padding-bottom: var(--page-y);
+    }
+
+    /* these two stop being boxes, so what's in them can be put in order: title, search, buttons, cards */
+    .explore-layout--categories .explore-main,
     .category-sidebar {
-        top: 210px;
-        max-height: calc(100vh - 210px - 24px);
+        display: contents;
+    }
+
+    .explore-layout--categories .explore-header {
+        order: -1;
+        margin-bottom: 14px;
+    }
+
+    .categoryTitle {
+        display: none;
+    }
+
+    .category-sidebar-list {
+        position: sticky;
+        top: var(--header);
+        z-index: 20;
+        flex-direction: row;
+        flex-shrink: 0;
+        gap: 8px;
+        margin: 0 calc(-1 * var(--page-x)) 14px; /* reaches both edges of the screen */
+        padding: 12px var(--page-x);
+        overflow-x: auto;
+        background: rgba(15, 10, 26, 0.88); /* --bg, slightly see-through */
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .category-sidebar-btn {
+        padding: 9px 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .weapon-categories > section {
+        scroll-margin-top: calc(var(--header) + 76px); /* the row of buttons stays on screen too */
     }
 }
 
 @media (max-width: 640px) {
-    .explore-layout {
-        gap: 16px;
+    /* title, search and the case each get the whole width */
+    .explore-title-row,
+    .explore-tools {
+        flex-basis: 100%;
     }
 
-    .category-sidebar {
-        width: 165px;
-        gap: 8px;
+    .explore-hero-row {
+        gap: 14px;
     }
 
-    .category-sidebar-list {
-        gap: 8px;
-        /* .explore-layout's gap drops to 16px here, and the bleed's padding box still takes pointer events -
-           a 24px bleed would sit over the skin grid and eat clicks on its left edge. 14px stays inside the gap,
-           and the smaller hover scale below keeps the shadow within it. */
-        margin: -14px;
-        padding: 14px;
+    .case-hero {
+        order: 1;
+        width: 100%;
     }
 
-    .categoryTitle {
-        font-size: 1.5rem;
+    /* picture on the left, price and link on the right */
+    .case-hero-card {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        align-content: center;
+        column-gap: 16px;
     }
 
-    .sideBarSearch-wrap {
-        height: 38px;
-        padding: 0 10px;
+    .case-hero-img {
+        grid-row: 1 / span 2;
+        height: 84px;
+        margin: 0;
     }
 
-    .category-sidebar-btn {
-        padding: 12px;
-        font-size: 0.82rem;
+    .case-hero-img:only-child {
+        grid-column: 1 / -1;
     }
 
-    /* 1.1 on a 165px sidebar overhangs more than the 14px bleed above can hold, and reads as a bigger jump
-       at this size anyway */
-    .category-sidebar-btn:hover {
-        transform: scale(1.06);
+    .grid-search-wrap {
+        flex-grow: 1;
     }
 
-    .explore-main {
-        padding: 28px 16px;
+    .skin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
-    .explore-title {
-        font-size: 2.1rem;
+    .skin-card {
+        padding: 10px 10px 12px;
     }
 
-    .explore-title-row {
-        flex-wrap: wrap;
-        gap: 8px;
+    .skin-name {
+        font-size: 0.9rem;
+    }
+
+    .skin-card-price {
+        font-size: 1rem;
+    }
+
+    .weapon-categories {
+        gap: 28px;
     }
 
     .weapon-grid {
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .weapon-card {
+        padding: 12px;
+        gap: 4px;
+    }
+
+    .weapon-card-name {
+        font-size: 0.9rem;
+    }
+
+    .weapon-grid--long .weapon-card:nth-child(n + 13) {
+        display: none;
+    }
+
+    .weapon-grid--long + .weapon-grid-more {
+        display: flex;
+    }
+
+    /* iPhones zoom the whole page in when you tap a box with smaller text than this */
+    .sideBarSearch {
+        font-size: 1rem;
     }
 }
 

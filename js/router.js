@@ -6,6 +6,7 @@ import { renderSkinDetail }    from './pages/skin-detail.js';
 import { renderStickerDetail } from './pages/sticker-detail.js';
 import { renderCollectibleDetail } from './pages/collectible-detail.js';
 import { renderNotFound }      from './pages/not-found.js';
+import { isPlainClick }        from './utils/links.js';
 
 const ROUTES = {
     '':               renderHome,
@@ -32,6 +33,7 @@ function getRouteParam() {
 function updateActiveNav(route) {
     document.querySelectorAll('.nav-btn[data-route]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.route === route);
+        btn.setAttribute('aria-current', btn.dataset.route === route ? 'page' : 'false');
     });
 }
 
@@ -47,13 +49,15 @@ function navigate() {
     //hasOwn, because plain ROUTES[route] also finds things every object has, like "constructor"
     let render = Object.hasOwn(ROUTES, route) ? ROUTES[route] : renderHome;
     let param  = null;
+    //read now, because drawing the page makes it short for a moment, which scrolls to the top and saves that instead
+    const saved = localStorage.getItem('scroll:' + hash);
     try {
         param = getRouteParam();
     } catch {
         render = renderNotFound; //decodeURIComponent throws on a broken link like "#/skin/%"
     }
     const result = render(param);
-    updateActiveNav(route);
+    updateActiveNav(render === renderHome ? 'home' : route); //the home page's address has no name in it
 
     const skipRestore = forceTop;
     forceTop = false; //reset immediately so it only applies to this one navigation
@@ -62,16 +66,17 @@ function navigate() {
     //waits for real content on async pages (explore.js) without guessing at timing
     Promise.resolve(result).then(() => {
         if (skipRestore) { scrollTo(0, 0); return; }
-        const saved = localStorage.getItem('scroll:' + hash);
         scrollTo(0, saved ? Number(saved) : 0);
     });
 }
 
 export function initRouter() {
     document.querySelectorAll('.nav-btn[data-route]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            forceTop = true;
-            window.location.hash = '/' + btn.dataset.route;
+        btn.addEventListener('click', e => {
+            if (!isPlainClick(e)) return;
+            //already on this page, so the address won't change and navigate() won't run
+            if (btn.hash === (window.location.hash || '#/')) scrollTo(0, 0);
+            else forceTop = true;
         });
     });
 

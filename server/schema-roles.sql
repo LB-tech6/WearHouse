@@ -31,7 +31,7 @@ GRANT USAGE ON SCHEMA public TO wearhouse_web, wearhouse_sync;
 
 -- ── The website ────────────────────────────────────────────────────────────
 
-GRANT SELECT ON current_skin_markets, current_skin_cheapest, current_item_markets, current_item_cheapest TO wearhouse_web;
+GRANT SELECT ON current_skin_markets, current_skin_cheapest, current_item_markets, current_item_cheapest, newest_price_date TO wearhouse_web;
 GRANT SELECT, INSERT, UPDATE ON users TO wearhouse_web;
 GRANT SELECT, INSERT, UPDATE, DELETE ON session TO wearhouse_web; -- signing out deletes the session
 

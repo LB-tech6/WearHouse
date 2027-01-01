@@ -114,6 +114,7 @@ psql -d wearhouse -f server/schema-prices.sql
 psql -d wearhouse -f server/schema-auth.sql
 psql -d wearhouse -f server/schema-indexes.sql
 psql -d wearhouse -f server/schema-views.sql
+psql -d wearhouse -f server/schema-price-date.sql
 psql -d wearhouse -f server/schema-roles.sql
 ```
 
@@ -121,7 +122,7 @@ Linux, where the admin is a separate user called `postgres`:
 
 ```bash
 sudo -u postgres createdb wearhouse
-for part in prices auth indexes views roles; do
+for part in prices auth indexes views price-date roles; do
     sudo -u postgres psql -d wearhouse < server/schema-$part.sql
 done
 ```

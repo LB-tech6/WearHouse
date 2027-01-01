@@ -3,39 +3,44 @@
    ════════════════════════════════════════════════════ */
 
 .skin-detail-page {
-    max-width: 1100px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 48px 40px;
-    min-height: calc(100vh - 68px);
+    padding: var(--page-y) var(--page-x);
+    min-height: calc(100vh - var(--header));
     animation: fadeIn 0.2s ease;
 }
 
 .skin-detail-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr; /* the text sits right under the picture, however long the price list is */
+    grid-template-areas:
+        'media info'
+        'about info';
+    column-gap: 48px;
     align-items: start;
 }
 
+/* anything else in here gets its own row across the whole page */
+.skin-detail-layout > * {
+    grid-column: 1 / -1;
+}
+
+.skin-detail-layout > .skin-detail-media { grid-area: media; }
+.skin-detail-layout > .skin-detail-info  { grid-area: info; }
+.skin-detail-layout > .skin-detail-about { grid-area: about; }
+
+/* its background and border come from the shared rule in explore.css */
 .skin-detail-art {
-    position: relative;
-    overflow: hidden;
-    border-radius: 24px;
-    padding: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 20px 40px -24px rgba(0, 0, 0, 0.7);
+    border-radius: var(--radius-l);
+    padding: 20px 28px 28px;
 }
 
 .skin-detail-img {
-    position: relative;
-    z-index: 1;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: contain;
-    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
 }
 
 .skin-detail-info {
@@ -44,7 +49,7 @@
 }
 
 .skin-detail-name {
-    font-size: 2rem;
+    font-size: var(--title);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--text);
@@ -71,15 +76,15 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: var(--fill);
+    border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
-    border-radius: 8px;
+    border-radius: var(--radius-s);
     padding: 10px 14px;
 }
 
 .detail-stat-label {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -113,8 +118,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: var(--fill);
+    border: 1px solid var(--line);
     border-radius: 999px;
     padding: 4px 14px 4px 4px;
     font-size: 0.82rem;
@@ -124,7 +129,7 @@
 }
 
 .detail-crate-chip:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--line);
 }
 
 .detail-crate-chip img {
@@ -132,120 +137,188 @@
     height: 26px;
     object-fit: contain;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
 }
 
-/* ── Market listings (per-provider price breakdown) ── */
+/* ── Prices ── */
 
-.market-listings {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 16px 0 0;
+.price-panel {
+    margin-top: 24px;
 }
 
-.market-pill {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 999px;
-    padding: 6px 14px 6px 6px;
-    font-size: 0.85rem;
+.price-panel-title {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
     font-weight: 700;
     color: var(--text);
-    font-variant-numeric: tabular-nums;
-    text-decoration: none; /* pills are <a> tags when a market link exists, plain <span> otherwise */
-    transition: background-color 0.2s ease;
 }
 
-.market-pill:hover {
-    background: rgba(255, 255, 255, 0.08);
+.price-note {
+    margin: 12px 0;
+    font-size: 0.875rem;
+    color: var(--text-sec);
 }
 
-.market-pill img {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    object-fit: contain;
-    background: rgba(255, 255, 255, 0.08);
-}
-
-/* ── Wear-tier price table ── */
-
-.skin-price-table {
+/* Normal / StatTrak */
+.variant-switch {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 20px;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 4px;
+    background: var(--fill);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
-.skin-price-row {
-    display: grid;
-    grid-template-columns: 1.1fr repeat(3, 1fr);
-    gap: 8px;
-    align-items: center;
-}
-
-.skin-price-row--header .skin-price-col {
+.variant-btn {
+    flex: 1;
+    height: 36px;
     background: none;
     border: none;
-    padding: 0 14px;
+    border-radius: var(--radius-s);
     color: var(--text-sec);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
-.skin-price-tier {
-    font-size: 0.85rem;
-    font-weight: 600;
+.variant-btn:hover {
     color: var(--text);
 }
 
-.skin-price-col {
+.variant-btn[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--text);
+}
+
+.variant-btn--stattrak[aria-pressed="true"] {
+    color: var(--stattrak);
+}
+
+/* one button for each wear, with its lowest price */
+.wear-switch {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    gap: 8px;
+}
+
+.wear-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 4px;
+    background: var(--fill);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    color: var(--text-sec);
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.wear-btn:hover:not(:disabled) {
+    border-color: var(--accent-line);
+}
+
+.wear-btn[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.wear-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.wear-btn-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.wear-btn-price {
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.wear-btn:disabled .wear-btn-price {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.market-list {
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+/* SHOWN_AT_FIRST in market-list.js is the same number, less one */
+.market-list:not(.market-list--all) li:nth-child(n + 9) {
+    display: none;
+}
+
+.market-list li + li {
+    border-top: 1px solid var(--border);
+}
+
+.market-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-left: 3px solid var(--text-sec);
-    border-radius: 8px;
-    padding: 6px 14px;
-    font-family: 'SF Mono', 'Cascadia Code', Consolas, 'Roboto Mono', monospace;
-    font-size: 0.85rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-sec);
-    text-decoration: none; /* cells are <a> tags when a market link exists, plain <span> otherwise */
-    transition: background-color 0.2s ease;
+    gap: 12px;
+    min-height: 46px;
+    padding: 8px 14px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+    text-decoration: none;
+    outline-offset: -2px; /* the list clips anything outside it */
+    transition: background 0.2s ease;
 }
 
-.skin-price-col-logo {
-    width: 18px;
-    height: 18px;
+a.market-row:hover {
+    background: var(--border);
+}
+
+.market-logo {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
     border-radius: 50%;
     object-fit: contain;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--line);
+}
+
+.market-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.market-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.market-list li:first-child .market-price {
+    color: var(--good);
+}
+
+.market-arrow {
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
+    color: var(--text-sec);
 }
 
-.skin-price-col:hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.skin-price-col--stattrak {
-    color: #e07b39;
-    border-left-color: #e07b39;
-}
-
-.skin-price-col--souvenir {
-    color: #ffd700;
-    border-left-color: #ffd700;
+.market-list-more {
+    width: 100%;
+    margin-top: 10px;
 }
 
 /* ── Highlight match metadata ── */
@@ -261,10 +334,10 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: var(--fill);
+    border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
-    border-radius: 8px;
+    border-radius: var(--radius-s);
     padding: 10px 14px;
 }
 
@@ -273,7 +346,7 @@
 }
 
 .highlight-meta-label {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -303,45 +376,35 @@
     display: block;
     width: 100%;
     max-height: 520px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-l);
+    border: 1px solid var(--line);
     box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.7);
     background: var(--card);
 }
 
 @media (max-width: 860px) {
     .skin-detail-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas: 'media' 'info' 'about';
+    }
+
+    .skin-detail-info {
+        margin-top: 20px;
     }
 }
 
 @media (max-width: 640px) {
-    .skin-detail-page {
-        padding: 28px 16px;
+    /* shorter, so the name and prices are on the first screen */
+    .skin-detail-art {
+        padding: 14px 16px 16px;
     }
 
-    .skin-detail-name {
-        font-size: 1.5rem;
-    }
-
-    .skin-price-row {
-        gap: 5px;
-    }
-
-    .skin-price-col,
-    .skin-price-tier {
-        font-size: 0.75rem;
-        padding: 6px 8px;
+    .skin-detail-img {
+        aspect-ratio: 16 / 10;
     }
 
     .highlight-meta {
         grid-template-columns: 1fr;
     }
-}
-
-/* price placeholder shown until fillSkinPrices()/fillItemPrices() patch the real markets in */
-.price-loading {
-    opacity: 0.4;
-    letter-spacing: 0.15em;
-    animation: pricePulse 1.2s ease-in-out infinite;
 }

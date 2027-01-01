@@ -5,13 +5,15 @@
 .tradeup-layout {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 68px); /* fills the space below the 68px site header - lets the two columns split whatever's left */
+    height: calc(100vh - var(--header)); /* fills the space below the site header - lets the two columns split whatever's left */
     width: 100%;
-    padding: 48px 40px 48px 60px;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: var(--page-y) var(--page-x);
     animation: fadeIn 0.2s ease;
 }
 
-.tradeup-title,
+.tradeup-head,
 .tradeup-outcomes {
     flex-shrink: 0; /* keep their natural height - only .tradeup-columns below should shrink/scroll */
 }
@@ -21,10 +23,13 @@
 }
 
 .tradeup-title {
-    font-size: 2.4rem;
+    font-size: var(--title);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
+}
+
+.tradeup-head {
     margin-bottom: 24px;
 }
 
@@ -34,12 +39,12 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 24px;
+    gap: 14px;
     margin-top: 20px; /* sits below the skin cards/placeholders in .tradeup-right-col, not above the columns */
     padding: 16px 24px;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .tradeup-outcomes-title {
@@ -50,13 +55,22 @@
     color: var(--text);
 }
 
+.tradeup-unpriced {
+    flex-basis: 100%;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--text-sec);
+}
+
+.tradeup-unpriced strong {
+    color: var(--text);
+}
+
 .tradeup-outcomes-stats {
-    display: flex;
-    flex: 1;
-    flex-wrap: nowrap;
+    display: grid;
+    flex-basis: 100%; /* its own row, under the title */
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 8px;
-    min-width: 0; /* lets the row shrink below its content's natural width instead of overflowing/wrapping */
-    overflow-x: auto; /* fallback if the window's too narrow to fit all 7 even at minimum width */
 }
 
 .tradeup-outcome-stat {
@@ -66,19 +80,15 @@
     gap: 3px;
     min-width: 0;
     padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
 }
 
 .tradeup-outcome-label {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 0.62rem;
+    margin-bottom: auto; /* keeps the numbers in line when one label needs two lines */
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text-sec);
 }
 
@@ -91,18 +101,18 @@
 }
 
 .tradeup-outcome-value--positive {
-    color: #56c98d;
+    color: var(--good);
 }
 
 .tradeup-outcome-value--negative {
-    color: #c93b3b;
+    color: var(--bad);
 }
 
 /* ── Possible outcomes preview - the trade-up's potential results ── */
 
 .tradeup-possible-outcomes {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
     margin-top: 20px;
 }
@@ -111,49 +121,34 @@
     padding: 12px 10px;
 }
 
-/* same pill recipe as .tradeup-price-pill (blurred dark pill), just absolutely positioned into the card's corner
-   instead of sitting in normal flow - z-index: 1 needed to clear .skin-card::before/::after's scrim+sheen overlays */
+/* chance on the left, profit on the right, and on two lines if they don't both fit */
+.tradeup-outcome-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+/* the same pill as .tradeup-price-pill */
+.probability-per-skin,
 .profit-per-skin {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 1;
-    padding: 2px 8px;
+    padding: 2px 6px;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.66rem;
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     color: var(--text);
 }
 
 .tradeup-outcome-card--positive .profit-per-skin {
-    color: #56c98d;
+    color: var(--good);
 }
 
 .tradeup-outcome-card--negative .profit-per-skin {
-    color: #c93b3b;
-}
-
-/* same pill as .profit-per-skin, mirrored into the opposite corner */
-.probability-per-skin {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 1;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.66rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
+    color: var(--bad);
 }
 
 .tradeup-outcome-card .skin-img,
@@ -170,7 +165,7 @@
 }
 
 .tradeup-outcome-skin {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-sec);
     margin: 2px 0 0;
@@ -180,7 +175,7 @@
     text-align: center;
     margin-top: 4px;
     color: var(--text-sec);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -207,11 +202,11 @@
 }
 
 .tradeup-outcome-card--positive .tradeup-outcome-price {
-    color: #56c98d;
+    color: var(--good);
 }
 
 .tradeup-outcome-card--negative .tradeup-outcome-price {
-    color: #c93b3b;
+    color: var(--bad);
 }
 
 /* ── Filter toolbar ── */
@@ -220,10 +215,11 @@
     position: sticky;
     top: 0;
     z-index: 30; /* comfortably above .tradeup-card:hover's z-index: 20, so an open dropdown list always wins over a hover-lifted card scrolling beneath it */
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); /* two wide fields, then three */
     gap: 12px;
-    padding-bottom: 32px; /* padding, not margin, so the sticky background covers this gap too, not just the toolbar's own row */
+    padding-bottom: 20px; /* padding, not margin, so the background covers this gap too */
+    background: var(--bg);
 }
 
 .tf-field {
@@ -231,26 +227,27 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    flex: 1;
-    min-width: 160px;
+    grid-column: span 2;
+    min-width: 0;
     background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 8px 14px;
     transition: border-color 0.2s ease;
 }
 
-.tf-field--search {
-    flex: 1.4;
+.tf-field--search,
+#tfCollection {
+    grid-column: span 3;
 }
 
 .tf-field:hover,
 .tf-field:focus-within {
-    border-color: rgba(168, 85, 247, 0.5);
+    border-color: var(--accent-line);
 }
 
 .tf-label {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -264,15 +261,9 @@
     padding: 0;
     color: var(--text);
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
     font-weight: 700;
     cursor: text;
-}
-
-.tf-input::placeholder {
-    color: var(--text);
-    opacity: 0.45;
-    font-weight: 700;
 }
 
 /* ── Custom dropdown fields (Rarity/Collection/Sort/Category) - reuses .custom-select-list/.custom-select-opt from Mainstyle.css ── */
@@ -299,7 +290,7 @@
     padding: 0;
     color: var(--text);
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
@@ -326,13 +317,14 @@
     width: auto;
 }
 
-/* Collection has long option names (full collection titles) - let its list grow past the narrow field instead of
-   matching its exact width, so names show in full instead of needing to scroll to read them */
-#tfCollection .custom-select-list {
-    right: auto;
-    width: max-content;
-    min-width: calc(100% + 3px);
-    max-width: 320px;
+/* gone completely while it's closed, because even an invisible list takes up room and makes its column scroll */
+.tf-field .custom-select-list:not(.open) {
+    display: none;
+}
+
+/* full collection names are long, so they wrap */
+#tfCollection .custom-select-opt {
+    white-space: normal;
 }
 
 /* ── Searchable dropdown (Collection): the button swaps for a live-filtering input while the field is open ── */
@@ -347,15 +339,9 @@
     padding: 0;
     color: var(--text);
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
     font-weight: 700;
     caret-color: var(--accent);
-}
-
-.tf-select-search::placeholder {
-    color: var(--text);
-    opacity: 0.45;
-    font-weight: 700;
 }
 
 .tf-field--select.open .tf-select-btn {
@@ -379,10 +365,9 @@
     flex: 1;
     min-width: 0; /* lets the flex child shrink below its content's natural width instead of overflowing */
     height: 100%;
+    overflow-x: hidden;
     overflow-y: auto; /* this column scrolls independently - whichever one the mouse is over catches the wheel scroll */
-    /* setting only overflow-y forces the browser to compute overflow-x as non-visible too (it can't stay truly
-       "visible" once the other axis scrolls) - without this padding, cards on the left/right edge get clipped by
-       that invisible x-boundary the moment they grow slightly on :hover (scale(1.02)) */
+    /* room for the outline that shows which card the keyboard is on */
     padding: 0 6px;
 }
 
@@ -391,34 +376,40 @@
     flex-direction: column;
 }
 
-.tradeup-reset-btn {
+/* what to do next, with Reset beside it once there's something to reset */
+.tradeup-progress {
     position: sticky;
     top: 0;
-    z-index: 30; /* comfortably above .tradeup-card-right/.tradeup-slot-placeholder:hover's z-index: 20 */
-    align-self: flex-end; /* compact button, not a full-width bar */
-    margin-bottom: 32px; /* matches .tradeup-toolbar's padding-bottom on the left */
-    padding: 6px 14px;
-    /* the subtle white tint layered over an opaque var(--bg) - one background declaration, not two, so the second
-       doesn't just override the first; needs to be fully opaque so scrolling cards don't show through beneath it */
-    background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)), var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    z-index: 30; /* above .tradeup-card-right:hover's z-index: 20 */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    background: var(--bg);
 }
 
-.tradeup-reset-btn:hover {
-    background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)), var(--bg);
-    border-color: rgba(168, 85, 247, 0.5);
+.tradeup-progress-title {
+    margin-bottom: 4px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.tradeup-progress-text {
+    max-width: 60ch;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-sec);
+}
+
+.tradeup-progress .btn {
+    flex-shrink: 0;
 }
 
 .tradeup-right {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
 }
 
@@ -428,8 +419,8 @@
 .skin-card.tradeup-slot-placeholder {
     position: relative;
     cursor: default;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1.5px dashed var(--border);
+    background: var(--fill);
+    border: 1px dashed var(--border);
     box-shadow: none;
 }
 
@@ -439,11 +430,6 @@
     transform: none;
     border-color: var(--border);
     box-shadow: none;
-}
-
-.tradeup-slot-placeholder::before,
-.tradeup-slot-placeholder::after {
-    display: none;
 }
 
 .tradeup-slot-placeholder > *:not(.tradeup-slot-icon) {
@@ -474,7 +460,7 @@
 
 .tradeup-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 14px;
 }
 
@@ -482,6 +468,9 @@
 
 .tradeup-card {
     padding: 12px 10px 12px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 /* .skin-card.overflow:hidden (explore.css) and this rule have equal specificity as single classes, and explore.css
@@ -491,18 +480,6 @@
 .skin-card.tradeup-card-right,
 .skin-card.tradeup-outcome-card {
     overflow: visible; /* these cards are narrow (6 per row) - a collection-name tooltip is often wider than the card itself */
-}
-
-/* .skin-card::before/::after (scrim + sheen overlays) fill the card edge-to-edge with no border-radius of their own -
-   overflow: hidden was what clipped them into the card's rounded shape, so now that it's gone they need their own
-   matching radius or their square corners poke out past the rounded card background */
-.skin-card.tradeup-card::before,
-.skin-card.tradeup-card::after,
-.skin-card.tradeup-card-right::before,
-.skin-card.tradeup-card-right::after,
-.skin-card.tradeup-outcome-card::before,
-.skin-card.tradeup-outcome-card::after {
-    border-radius: inherit;
 }
 
 /* .skin-card:hover applies a transform, which creates a new stacking context - without this, a hovered card's escaping
@@ -519,17 +496,15 @@
 }
 
 .tradeup-card .skin-weapon {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
 }
 
 .tradeup-card .skin-name {
     font-size: 0.85rem;
 }
 
-/* em, not rem - scales relative to whichever .skin-name context it's sitting in (left picker card vs right input
-   card have different base sizes) rather than needing a size tuned per context */
 .stattrak-badge {
-    font-size: 0.6em;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-sec);
 }
@@ -541,7 +516,22 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 3px; /* real prices need every bit of room they can get to stay on one line */
+    flex-wrap: wrap; /* long prices, such as yen or won, go on two lines */
+    gap: 3px;
+}
+
+/* lowest and highest are the same, or there isn't one */
+.tradeup-price-row--single > :not(.tradeup-price-low) {
+    display: none;
+}
+
+/* two prices fit better without a pill around each */
+.tradeup-card .tradeup-price-pill {
+    padding: 0;
+    background: none;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 .tradeup-price-pill {
@@ -554,9 +544,9 @@
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     color: var(--text);
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -565,7 +555,7 @@
 .tradeup-price-sep {
     flex-shrink: 0;
     color: var(--text-sec);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
 
 /* hidden by default - editPrice() in tradeup.js just toggles .open, all the show/hide logic lives here.
@@ -597,12 +587,12 @@
     padding: 28px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: var(--radius-l);
     box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
 }
 
 .tradeup-price-popup-box .tf-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
 
 .tradeup-price-popup-close {
@@ -625,15 +615,15 @@
 }
 
 .tradeup-price-popup-close:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--line);
     color: var(--text);
 }
 
 .tradeup-price-popup-input {
     padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     outline: none;
     color: var(--text);
     font-family: inherit;
@@ -642,24 +632,7 @@
 }
 
 .tradeup-price-popup-input:focus {
-    border-color: rgba(168, 85, 247, 0.5);
-}
-
-.tradeup-price-popup-update {
-    padding: 10px 14px;
-    background: rgba(168, 85, 247, 0.15);
-    border: 1px solid rgba(168, 85, 247, 0.4);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.tradeup-price-popup-update:hover {
-    background: rgba(168, 85, 247, 0.28);
+    border-color: var(--accent-line);
 }
 
 /* ── Collection badge + shortened wear-bar, below the image ── */
@@ -679,11 +652,11 @@
     flex-shrink: 0;
     object-fit: contain;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--line);
 }
 
 .tradeup-collection-img--empty {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--fill);
     border: 1px dashed var(--border);
 }
 
@@ -711,17 +684,31 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: var(--text);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
     padding: 5px 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.15s ease, transform 0.15s ease;
     z-index: 10;
+}
+
+/* as wide as the card at most, so they never stick out of the column */
+.tradeup-collection-wrap::after {
+    width: max-content;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+}
+
+.tradeup-wear-bar::after {
+    left: auto;
+    right: 0;
+    transform: translateY(-10px);
 }
 
 .tradeup-collection-wrap::before,
@@ -743,6 +730,10 @@
 .tradeup-wear-bar:hover::after {
     opacity: 1;
     transform: translateX(-50%) translateY(-14px);
+}
+
+.tradeup-wear-bar:hover::after {
+    transform: translateY(-14px);
 }
 
 .tradeup-collection-wrap:hover::before,
@@ -791,9 +782,9 @@
     width: 100%;
     margin-top: 10px;
     padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-s);
     outline: none;
     color: var(--text);
     font-family: inherit;
@@ -807,8 +798,8 @@
 }
 
 .tradeup-float-input:focus {
-    border-color: rgba(168, 85, 247, 0.5);
-    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent-line);
+    background: var(--line);
 }
 
 .tradeup-float-input::-webkit-outer-spin-button,
@@ -834,9 +825,9 @@
     width: 28px;
     height: 28px;
     padding: 0;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--fill);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-s);
     color: var(--text);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
@@ -849,8 +840,8 @@
 
 .tradeup-edit-btn:hover,
 .tradeup-copy-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(168, 85, 247, 0.5);
+    background: var(--line);
+    border-color: var(--accent-line);
 }
 
 .tradeup-delete-btn {
@@ -864,92 +855,125 @@
 
 /* ── Responsive ── */
 
+/* One column, and the page scrolls. The picked skins come first, in one row that scrolls sideways, and the line
+   above them stays in view. Below the picker, nobody would ever get to them. */
 @media (max-width: 900px) {
-    /* independent per-column scrolling only makes sense side-by-side - once stacked, let the whole page scroll normally instead */
     .tradeup-layout {
         height: auto;
     }
 
     .tradeup-columns {
         flex-direction: column;
-        align-items: stretch; /* each half is as wide as the page, instead of as wide as its cards would like */
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .tradeup-right-col {
+        display: contents; /* so the line can stay in view for the whole page, not just its own column */
+    }
+
+    .tradeup-left {
+        order: 1;
+        height: auto;
+        margin-top: 24px;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .tradeup-progress {
+        position: static;
+        margin: 0 calc(-1 * var(--page-x));
+        padding: 12px var(--page-x);
+        background: none;
+    }
+
+    .tradeup-progress--started {
+        position: sticky;
+        top: var(--header);
+        background: rgba(15, 10, 26, 0.92); /* --bg, slightly see-through */
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .tradeup-right {
+        scroll-margin-top: calc(var(--header) + 80px); /* below the line that stays in view */
+        display: flex;
+        gap: 10px;
+        margin: 0 calc(-1 * var(--page-x));
+        padding: 0 var(--page-x);
+        overflow-x: auto;
+    }
+
+    .tradeup-right .skin-card {
+        flex: 0 0 150px;
+    }
+
+    .tradeup-right .tradeup-slot-placeholder {
+        display: none; /* the line above says how many are left */
     }
 
     /* minmax(0, ...) lets a column get narrower than what's in it - a plain 1fr won't */
-    .tradeup-right,
     .tradeup-possible-outcomes {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
     }
 
-    /* these take up room even while they're invisible, so a long collection name made the whole page wider */
-    .tradeup-collection-wrap::after,
-    .tradeup-wear-bar::after {
-        width: max-content;
-        max-width: 100%;
-        white-space: normal;
-        text-align: center;
-    }
-
-    /* the same goes for this list while it's closed - long names wrap here instead */
-    #tfCollection .custom-select-list {
-        right: -1.5px;
-        width: auto;
-        min-width: 0;
-        max-width: none;
-    }
-
-    #tfCollection .custom-select-opt {
-        white-space: normal;
-    }
-
-    .tradeup-outcomes-stats {
-        display: grid;
-        flex-basis: 100%; /* its own row, under the title */
-        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    }
-
-    .tradeup-left,
-    .tradeup-right-col {
-        height: auto;
-        overflow-y: visible;
-    }
-
-    .tradeup-toolbar,
-    .tradeup-reset-btn {
+    .tradeup-toolbar {
         position: static;
+        background: none;
     }
 
     .tradeup-divider {
-        width: 100%;
-        height: 1px;
-    }
-
-    .tradeup-grid {
-        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        display: none;
     }
 }
 
 @media (max-width: 640px) {
-    .tradeup-layout {
-        padding: 28px 16px;
+    .tradeup-head {
+        margin-bottom: 12px;
     }
 
-    .tradeup-title {
-        font-size: 1.7rem;
+    .tradeup-outcomes {
+        padding: 14px;
     }
 
-    .tradeup-toolbar {
-        flex-direction: column;
-    }
-
-    .tradeup-right,
     .tradeup-possible-outcomes {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .tradeup-outcomes-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tradeup-toolbar {
+        gap: 8px;
+    }
+
     .tf-field,
-    .tf-field--search {
-        min-width: 0;
-        flex: 1 1 auto;
+    .tf-field--search,
+    #tfCollection,
+    #tfSort {
+        grid-column: 1 / -1;
+        padding: 8px 12px;
+    }
+
+    #tfRarity {
+        grid-column: span 3;
+    }
+
+    #tfCategory {
+        grid-column: span 3;
+    }
+
+    .tradeup-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    /* smaller, and iPhones zoom in when you tap them */
+    .tf-input,
+    .tf-select-search,
+    .tradeup-float-input {
+        font-size: 1rem;
     }
 }

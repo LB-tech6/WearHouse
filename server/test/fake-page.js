@@ -31,6 +31,7 @@ class FakeElement {
     get previousElementSibling() { return new FakeElement(this.page); }
     getBoundingClientRect() { return { top: 0 }; }
     setAttribute() {}
+    removeAttribute() {}
     appendChild() {}
     remove() {}
     focus() {}
@@ -63,6 +64,7 @@ export function openFakePage(respond = () => undefined) {
         setItem: (key, value) => stored.set(key, String(value)),
     };
     globalThis.scrollTo = () => {};
+    globalThis.getComputedStyle = () => ({ overflowY: 'auto' });
     globalThis.requestAnimationFrame = callback => setTimeout(callback, 0);
     globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
     globalThis.fetch = async url => {
