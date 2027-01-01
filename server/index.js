@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import fs from 'fs';
 import pg from 'pg';
 import { setupAuth } from './auth.js';
+import { setupArmory } from './armory.js';
 import { securityHeaders } from './security-headers.js';
 import { apiLimit, authLimit } from './rate-limits.js';
 
@@ -63,6 +64,7 @@ app.use('/api', apiLimit);
 app.use('/auth', authLimit);
 
 setupAuth(app, pool);
+setupArmory(app);
 
 function buildSkinItemIdLookup() {
     const skins = JSON.parse(fs.readFileSync(SKINS_PATH, 'utf-8'));

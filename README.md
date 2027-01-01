@@ -16,6 +16,9 @@ There's also a trade-up calculator that works out the real odds of each possible
 - **Trade-up calculator** that takes 10 inputs and gives you the probability of every outcome,
   including the gold (knife/glove) trade-ups, with profit indicators against live prices.
 - **Sign in with Steam**, which is there for the inventory features that aren't built yet.
+- **Armory price model**, a private Python model that forecasts what skins do when a collection leaves the game.
+  The page describes it to visitors, and only sends the model itself to my own Steam account
+  (`server/armory.js`).
 
 The inventory page is a placeholder. Everything else works.
 
@@ -147,6 +150,8 @@ Then fill in `server/.env`:
 - `SESSION_SECRET` - any long random string. Needed if `STEAM_API_KEY` is set.
 - `BASE_URL` - where the browser actually reaches the site. Steam redirects back to it after login,
   so it has to match. If it starts with `https://`, login only works over https.
+- `OWNER_STEAM_ID` and `ARMORY_DASHBOARD` - the Steam account that gets the private Armory page, and the
+  file it gets. Leave both empty and everyone sees the description.
 
 This prints a good random value, for the passwords in the next step and for `SESSION_SECRET`:
 
@@ -202,6 +207,8 @@ psql -d wearhouse -f server/test/seed.sql     # Linux: sudo -u postgres psql -d 
 ```bash
 npm start --prefix server             # http://localhost:3001
 ```
+
+To put it on a Raspberry Pi with its own domain, follow [pi/README.md](pi/README.md).
 
 ### Keeping it up to date
 

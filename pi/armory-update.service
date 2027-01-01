@@ -1,0 +1,16 @@
+# Runs the private Armory model once: new prices, new forecasts, new page. armory-update.timer starts it every day.
+# If it fails the old page stays up, and the reason is in: journalctl -u armory-update
+[Unit]
+Description=Armory model update
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/cs2-armory-model
+ExecStart=/home/pi/cs2-armory-model/.venv/bin/python -m armory update
+# Downloading takes about 12 minutes, or up to 2 hours if the internet is down and it has to wait
+TimeoutStartSec=4h
+# The website goes first if both want the processor
+Nice=10

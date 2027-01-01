@@ -5,6 +5,7 @@ import { renderExplorePage }   from './pages/explore.js';
 import { renderSkinDetail }    from './pages/skin-detail.js';
 import { renderStickerDetail } from './pages/sticker-detail.js';
 import { renderCollectibleDetail } from './pages/collectible-detail.js';
+import { renderArmory }        from './pages/armory.js';
 import { renderNotFound }      from './pages/not-found.js';
 import { isPlainClick }        from './utils/links.js';
 
@@ -18,6 +19,7 @@ const ROUTES = {
     'skin':           renderSkinDetail,
     'sticker':        renderStickerDetail,
     'collectible':    renderCollectibleDetail,
+    'armory':         renderArmory,
 };
 
 function getRoute() {
