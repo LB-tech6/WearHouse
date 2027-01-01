@@ -3,6 +3,7 @@ import connectPgSimple from 'connect-pg-simple';
 import passport from 'passport';
 import { Strategy as SteamStrategy } from 'passport-steam';
 import { ignoreQuery, onlySteamReplies } from './steam-reply.js';
+import { isOwner } from './armory.js';
 
 //Steam sends the user back to this origin after they sign in, so it has to match wherever the
 //browser is actually reaching the site - localhost while developing, the Pi's address in the
@@ -87,5 +88,5 @@ export function setupAuth(app, pool) {
     });
 
     //what the frontend polls on load to decide whether to show the sign-in button or the profile
-    app.get('/api/me', (req, res) => res.json(req.user ?? null));
+    app.get('/api/me', (req, res) => res.json(req.user ? { ...req.user, owner: isOwner(req.user) } : null));
 }
