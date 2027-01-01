@@ -31,6 +31,8 @@ export async function startServer(t, settings = {}) {
             SESSION_SECRET: '',
             BASE_URL: '',
             CS2CAP_API_KEY: '',
+            OWNER_STEAM_ID: '',
+            ARMORY_DASHBOARD: '',
             NODE_ENV: '',
             ...settings,
         },

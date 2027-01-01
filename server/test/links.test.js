@@ -63,5 +63,5 @@ test('the home page menus and search results are links to the right pages', asyn
 
 test('the main menu is links, without the unfinished Inventory page', () => {
     const html = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf-8').replace(/<!--[\s\S]*?-->/g, '');
-    assert.deepEqual(addresses(html, 'nav-btn'), ['#/', '#/tradeup', '#/explore']);
+    assert.deepEqual(addresses(html, 'nav-btn'), ['#/', '#/tradeup', '#/explore', '#/armory']);
 });
