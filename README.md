@@ -20,8 +20,6 @@ There's also a trade-up calculator that works out the real odds of each possible
   The page describes it to visitors, and only sends the model itself to my own Steam account
   (`server/armory.js`).
 
-The inventory page is a placeholder. Everything else works.
-
 ## How it's built
 
 No framework and no build step. The front end is plain ES modules served straight to the browser,
@@ -250,6 +248,5 @@ Neither is affiliated with Valve, and neither am I.
 
 ## Not done yet
 
-- Inventory page is a stub
 - `price_history` has no retention policy, so at 2M rows a day it will need partitioning or
   rolling old rows into daily aggregates
